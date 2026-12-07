@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMEGA SUMMIT 조합</title>
+<meta name="description" content="OMEGA SUMMIT team lineup builder">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 대회 전 팀 드래프트 보드, 짧고 빠르게
+   IDEA: 경기 시작 전 픽 화면 — 왼쪽 맵 목록, 오른쪽 맵 미리보기 + 픽 슬롯
+   PICTURE: 선택한 맵의 큰 미리보기 위에 세 개의 픽 슬롯, 아래 캐릭터 그리드
+   COLOUR/TYPE: 짙은 보라 바탕, 플레이어별 색 (Dev 청록, zunyang 코랄, Nissi 노랑), Chakra Petch + Noto Sans KR
+   LAYOUT: 넓은 화면은 사이드바+본문, 좁은 화면은 맵 가로 스크롤 → 슬롯(상단 고정) → 그리드 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#15121f);--card:light-dark(#fff,#211c31);--ink:light-dark(#1b1530,#f1ecff);--mute:light-dark(#6b6385,#a49cbf);--line:light-dark(#ddd6ee,#342d4a);--dev:#14b8a6;--zun:#ff5d73;--nis:#f5b311}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Chakra Petch","Noto Sans KR",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--c);color:#fff;white-space:nowrap}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;flex:none}
+.seg button{border:0;background:transparent;border-radius:9px;padding:6px 12px;min-height:38px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px max(3vw,14px);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(22px,3vw,30px);line-height:1.05;margin:0}
+.top p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.live{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.meSel{font:inherit;font-size:14px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 8px}
+.banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px max(3vw,14px);font-size:14px}
+.banner button{border:0;border-radius:9px;padding:6px 14px;min-height:36px;font-weight:700;background:var(--bg);color:var(--ink)}
+.banner button.g{background:transparent;color:var(--bg);border:1px solid currentColor}
+.live.on{color:var(--dev);border-color:var(--dev)}
+.live.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dev);margin-right:7px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.last{font-size:12px;color:var(--mute)}
+.slot.flash{animation:fl 1.2s}
+@keyframes fl{0%{box-shadow:0 0 0 4px var(--c)}100%{box-shadow:none}}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1400px;margin:0 auto}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><div><h1 data-i="title"></h1><p data-i="intro"></p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="live" id="live"></span><select id="meSel" class="meSel"></select><div class="seg" id="lang"></div></div></header>
+<div class="banner" id="banner" hidden></div>
+<div class="app">
+
+<style>
+.side{border-right:1px solid var(--line);padding:14px 12px 30px;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}
+.side h3{margin:16px 6px 6px;font-size:12px;color:var(--mute);font-weight:700}
+.side h3:first-child{margin-top:0}
+.mp{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:2px solid transparent;background:transparent;border-radius:12px;padding:5px;text-align:start}
+.mp:hover{background:var(--card)}
+.mp[aria-pressed=true]{background:var(--card);border-color:var(--ink)}
+.mp img{width:76px;height:43px;object-fit:cover;border-radius:7px;display:block}
+.mp .n{font-size:14px;font-weight:500;line-height:1.25}
+.mp .f{font-family:"Chakra Petch",sans-serif;font-size:12px;color:var(--mute);white-space:nowrap}
+.mp .f.full{color:var(--dev);font-weight:700}
+.mp .f.full::before{content:"● "}
+@media(max-width:980px){
+ .side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:10px 0 12px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-inline:max(3vw,14px)}
+ .side h3{display:none}
+ .grp{display:contents}
+ .mp{flex:none;width:132px;grid-template-columns:1fr;gap:4px;scroll-snap-align:start;background:var(--card)}
+ .mp img{width:100%;height:68px}
+ .mp .n{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+<nav class="side" id="maps" aria-label="maps"></nav>
+
+<main style="padding:16px max(3vw,14px) 40px">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.shot{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .cap{position:absolute;inset:auto 0 0 0;padding:28px 14px 10px;background:linear-gradient(transparent,#000c);color:#fff}
+.shot .cap b{display:block;font-family:"Chakra Petch",sans-serif;font-size:clamp(20px,2.4vw,28px);line-height:1.1}
+.shot .cap span{font-size:13px;opacity:.9}
+.shot .grpTag{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;background:#000a;color:#fff;padding:2px 9px;border-radius:99px}
+.side2{display:flex;flex-direction:column;gap:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools select,.tools button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:14px}
+.total{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.meter{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--dev),var(--zun),var(--nis));transition:width .3s}
+.total b{color:var(--ink);font-family:"Chakra Petch",sans-serif;font-size:20px}
+.save{display:flex;gap:8px}
+.save input{flex:1;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.save button{border:0;border-radius:10px;background:var(--ink);color:var(--bg);padding:0 16px;min-height:44px;font-weight:700}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.shot{aspect-ratio:21/9}.shot .cap{padding-top:18px}}
+</style>
+<section class="hero">
+ <div class="shot"><img id="mapImg" alt=""><span class="grpTag" id="mapGrp"></span><div class="cap"><b id="mapName"></b><span id="mapNote"></span></div></div>
+ <div class="side2">
+  <div class="total"><span data-i="team"></span><div class="meter"><i id="meter" style="width:0"></i></div><b id="score">0</b></div>
+  <div class="last" id="last"></div>
+  <div class="tools"><select id="copyFrom"></select><button type="button" id="resetMap"></button><button type="button" id="shareBtn"></button></div>
+  <form class="save" id="saveForm"><input id="saveName" maxlength="30"><button data-i="save"></button></form>
+  <div id="savedWrap"><div style="font-size:13px;color:var(--mute);margin:2px 0" data-i="savT"></div><div id="saved"></div></div>
+ </div>
+</section>
+
+<style>
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin-top:10px;border-bottom:1px solid var(--line)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:start;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;transition:border-color .15s,box-shadow .15s}
+.slot[aria-pressed=true]{border-color:var(--c);box-shadow:0 6px 20px -12px var(--c)}
+.slot .pic{width:64px;height:64px;border-radius:10px;background:var(--bg) center/cover;border:2px dashed var(--line)}
+.slot .pic.on{border:0}
+.role{font-size:11px;font-weight:700;color:var(--c)}
+.who{font-family:"Chakra Petch",sans-serif;font-size:19px;font-weight:700;line-height:1.1}
+.pick{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clr{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:18px}
+.clr:hover{background:var(--bg)}
+@media(max-width:600px){.slots{gap:6px}.slot{grid-template-columns:1fr;padding:6px;gap:4px;justify-items:center;text-align:center}.slot .pic{width:52px;height:52px}.who{font-size:15px}.role{font-size:10px}.pick{font-size:12px;max-width:100%}.pick .badge{display:none}}
+</style>
+<div class="dock"><div class="slots" id="slots"></div></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:16px 0 4px}
+.bar h2{margin:0;font-size:19px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:4px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tier{margin:12px 0}
+.tier h3{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ch{position:relative;border:2px solid transparent;border-radius:12px;padding:0;background:var(--card);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,border-color .12s}
+.ch:hover:not(:disabled){transform:translateY(-2px);border-color:var(--c)}
+.ch img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ch .nm{font-size:13px;font-weight:700;padding:3px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .tg{position:absolute;top:4px;left:4px;max-width:calc(100% - 30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;padding:1px 6px;border-radius:7px;color:#fff;background:var(--tc)}
+.ch .dots{position:absolute;top:5px;right:5px;display:flex;gap:3px}
+.ch .dots i{width:10px;height:10px;border-radius:50%;background:var(--d);box-shadow:0 0 0 2px #0008}
+.ch.top{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.ch.sel{outline:3px solid var(--c);outline-offset:-1px}
+.ch:disabled{cursor:not-allowed}
+.ch:disabled img{filter:grayscale(1) brightness(.45)}
+.ch .used{position:absolute;inset:auto 0 30px;text-align:center;font-size:12px;font-weight:700;color:#fff;padding:0 4px}
+.row{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;border:1px solid var(--line);margin-top:6px;width:100%;background:var(--card);text-align:start}
+.row:hover{border-color:var(--ink)}
+.row .ims{display:flex;gap:3px;flex:none}
+.row .ims img{width:32px;height:32px;border-radius:6px;object-fit:cover;border-bottom:3px solid var(--c)}
+.row .tx{flex:1;font-size:13px;line-height:1.3}
+.row .tx b{display:block}
+.row .del{color:var(--mute);font-size:13px;padding:4px 8px;border-radius:8px;flex:none}
+.row .del:hover{background:var(--bg)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 12px 32px -10px #0007;min-width:200px;font-size:13px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip b.h{display:block;font-family:"Chakra Petch",sans-serif;font-size:16px;margin-bottom:6px}
+#tip .ln{display:grid;grid-template-columns:10px auto 1fr;gap:6px 8px;align-items:center;padding:2px 0}
+#tip .ln i{width:10px;height:10px;border-radius:50%;background:var(--d)}
+#tip .ln .badge{justify-self:end}
+#tip .ln small{grid-column:2/4;color:var(--mute);margin-top:-2px}
+@media(hover:none){#tip{display:none}}
+footer{margin-top:28px;color:var(--mute);font-size:12px}
+</style>
+<div class="bar"><h2 id="pickTitle"></h2><div class="seg" id="view"></div></div>
+<div class="legend" id="legend"></div>
+<div id="pool"></div>
+<footer data-i="foot"></footer>
+<div id="tip" role="tooltip"></div>
+</main>
+</div>
+
+<script>
+{
+const CIDS=["ai","asher","atlas","drekar","dubu","era","estelle","finii","juliette","juno","kai","kazan","luna","mako","nao","octavia","rasmus","rune","vyce","x","zentaro"],MIDS=["aimi","atlas","clarion","obscura","night","taiko","ahten","demon","inky","oni"];
+const IMG=Object.fromEntries(CIDS.map(k=>[k,"img/c/"+k+".webp"]));
+const MIMG=Object.fromEntries(MIDS.map(k=>[k,"img/mt/"+k+".webp"]));
+const MBIG=Object.fromEntries(MIDS.map(k=>[k,"img/m/"+k+".webp"]));
+const CH=[["ai","Ai.Mi"],["asher","Asher"],["atlas","Atlas"],["drekar","Drek'ar"],["dubu","Dubu"],["era","Era"],["estelle","Estelle"],["finii","Finii"],["juliette","Juliette"],["juno","Juno"],["kai","Kai"],["kazan","Kazan"],["luna","Luna"],["mako","Mako"],["nao","Nao"],["octavia","Octavia"],["rasmus","Rasmus"],["rune","Rune"],["vyce","Vyce"],["x","X"],["zentaro","Zentaro"]];
+const NAME=Object.fromEntries(CH);
+const P=[
+ {id:"dev",who:"Dev",role:"gk",c:"var(--dev)",tiers:[["asher","atlas","dubu","estelle","mako","era","finii"],["nao","luna","drekar","vyce"],["ai","rune","kai","juno"],["rasmus","zentaro","x","juliette","kazan","octavia"]]},
+ {id:"zun",who:"zunyang",role:"fw",c:"var(--zun)",tiers:[["estelle","kai","ai","juliette"],["nao","octavia","zentaro","kazan","drekar","era","mako","asher","rasmus"],["luna","vyce","rune","finii"],["x","juno","dubu","atlas"]]},
+ {id:"nis",who:"Nissi",role:"fw",c:"var(--nis)",tiers:[["mako","juliette","rune","drekar"],["rasmus","vyce"],["octavia","asher","dubu"],["kazan","nao","zentaro","luna","atlas","era","kai","estelle","finii","juno","ai","x"]]}
+];
+const SC=[100,65,25,0];
+const TC=["#e11d48","#ea7a0c","#64748b","#475569"];
+const GROUPS=[["rot",["aimi","atlas","clarion","obscura","night","taiko"]],["out",["ahten","demon","inky","oni"]]];
+const MN={aimi:"Ai.Mi's App",atlas:"Atlas' Lab",clarion:"Clarion Test Chamber",obscura:"Gates of Obscura",night:"Night Market",taiko:"Taiko Temple",ahten:"Ahten City",demon:"Demon Dais",inky:"Inky's Splash Zone",oni:"Oni Village"};
+const ALL=GROUPS.flatMap(g=>g[1]);
+const GOF=Object.fromEntries(GROUPS.flatMap(([g,ids])=>ids.map(i=>[i,g])));
+const L={
+ ko:{title:"OMEGA SUMMIT 조합 짜기",intro:"맵을 고르고, 자리를 누른 뒤 캐릭터를 고르세요. 같은 맵에서 같은 캐릭터는 한 번만 쓸 수 있어요.",team:"팀 자신감",savT:"이 맵에 저장된 조합",save:"저장",ph:"조합 이름 (예: 기본)",phFull:"세 자리를 모두 채워야 저장돼요",
+  foot:"맵 정보와 이미지: Omega Strikers Wiki (wiki.gg, CC BY-SA). 캐릭터 이미지: TierMaker Omega Strikers 템플릿. 티어는 각자 공유한 티어표를 Dev의 4단계로 맞춘 것.",
+  gk:"골키퍼",fw:"포워드",none:"미선택",pickT:"{w} ({r}) 캐릭터 선택",byTier:"티어별",all:"전체",n:"{n}명",used:"{w} 사용 중",topB:"테두리 강조 = {w}의 '자신 있음'",alsoTop:"{w}도 자신 있음",empty:"",del:"삭제",meW:"나",share:"공유 링크 복사",copied:"링크를 복사했어요",gotLink:"링크로 받은 조합이 있어요 ({n}개 맵)",apply:"불러오기",close:"닫기",whoAmI:"나는…",stLive:"실시간 공유 중",stLocal:"이 브라우저에 저장 · 링크로 공유",stRead:"보기 전용",stConn:"연결 중…",stOff:"연결이 안 돼서 이 브라우저에만 저장 중",lastBy:"마지막 변경: {w} · {t}",someone:"누군가",byW:"{w} 저장",inUse:"이 맵에서 {w}의 픽",clear:"선택 해제",def:"조합 {n}",copy:"다른 맵 조합 복사…",reset:"이 맵 비우기",filled:"{n}/3",
+  groups:{rot:"현재 로테이션",out:"로테이션 외"},
+  tiers:["자신 있음","아마 가능","출전 안 할 듯","–"],ts:["자신","아마","출전X","–"],
+  notes:{aimi:"중앙 구멍: 넉아웃 위험, 코어가 튕겨 나감",atlas:"중앙 중력장이 코어를 끌어당긴 뒤 폭발",clarion:"라운드마다 5가지 변형 중 하나로 바뀜",obscura:"포털이 스트라이커와 코어를 이동시킴",night:"중앙 가속 게이트",taiko:"중앙·벽의 북이 밀쳐냄",ahten:"파워 오브 위치 6곳, 큰 골 배리어 1개",demon:"두 번 맞아야 깨지는 골 배리어, 중앙 스피커가 밀쳐냄",inky:"큰 골 배리어, 배리어가 깨지면 대포가 물을 발사",oni:"위아래 가장자리에 가속 패드"}},
+ en:{title:"OMEGA SUMMIT Team Builder",intro:"Choose a map, tap a slot, then pick a character. Each character can be used once per map.",team:"Team confidence",savT:"Lineups saved for this map",save:"Save",ph:"Lineup name (e.g. Default)",phFull:"Fill all three slots to save",
+  foot:"Map info and images: Omega Strikers Wiki (wiki.gg, CC BY-SA). Character images: TierMaker Omega Strikers template. Tiers are each player's own list, mapped to Dev's four categories.",
+  gk:"Goalie",fw:"Forward",none:"Not picked",pickT:"Pick for {w} ({r})",byTier:"By tier",all:"All",n:"{n}",used:"{w} has it",topB:"Highlighted border = {w}: Confident",alsoTop:"{w} also confident",empty:"",del:"Delete",meW:"me",share:"Copy share link",copied:"Link copied",gotLink:"This link has lineups for {n} map(s)",apply:"Load them",close:"Dismiss",whoAmI:"I am…",stLive:"Live, shared",stLocal:"Saved in this browser · share by link",stRead:"View only",stConn:"Connecting…",stOff:"Can't connect, saving in this browser only",lastBy:"Last change: {w} · {t}",someone:"Someone",byW:"saved by {w}",inUse:"{w}'s pick on this map",clear:"Clear pick",def:"Lineup {n}",copy:"Copy from another map…",reset:"Clear this map",filled:"{n}/3",
+  groups:{rot:"Current rotation",out:"Out of rotation"},
+  tiers:["Confident","Maybe","Unlikely","–"],ts:["Conf.","Maybe","Unlikely","–"],
+  notes:{aimi:"Center hole: KO risk, bounces the core",atlas:"Center gravity well pulls the core, then explodes",clarion:"Morphs into one of 5 variants each round",obscura:"Portals teleport strikers and the core",night:"Speed gates in the center",taiko:"Drums in the center and walls knock units away",ahten:"6 power orb spots, one large goal barrier",demon:"Goal barrier takes 2 hits, midfield speakers push units",inky:"Large goal barrier; a cannon fires water once it breaks",oni:"Speed boosters along the top and bottom edges"}},
+ ja:{title:"OMEGA SUMMIT 編成ツール",intro:"マップを選び、枠を押してからキャラを選んでください。同じマップで同じキャラは1回しか使えません。",team:"チームの自信度",savT:"このマップの保存編成",save:"保存",ph:"編成名（例：基本）",phFull:"3枠すべて埋めると保存できます",
+  foot:"マップ情報・画像：Omega Strikers Wiki（wiki.gg、CC BY-SA）。キャラ画像：TierMaker Omega Strikers テンプレート。ティアは各自のティア表をDevの4段階に合わせたものです。保存はこのブラウザのみ。",
+  gk:"ゴーリー",fw:"フォワード",none:"未選択",pickT:"{w}（{r}）のキャラ選択",byTier:"ティア別",all:"全体",n:"{n}人",used:"{w}が使用中",topB:"枠線の強調 = {w}の「自信あり」",alsoTop:"{w}も自信あり",empty:"",del:"削除",meW:"自分",share:"共有リンクをコピー",copied:"リンクをコピーしました",gotLink:"リンクで受け取った編成があります（{n}マップ）",apply:"読み込む",close:"閉じる",whoAmI:"自分は…",stLive:"リアルタイム共有中",stLocal:"このブラウザに保存・リンクで共有",stRead:"閲覧のみ",stConn:"接続中…",stOff:"接続できないため、このブラウザにのみ保存中",lastBy:"最終変更：{w}・{t}",someone:"誰か",byW:"{w}が保存",inUse:"このマップで{w}がピック中",clear:"選択解除",def:"編成 {n}",copy:"他のマップからコピー…",reset:"このマップをリセット",filled:"{n}/3",
+  groups:{rot:"現在のローテーション",out:"ローテーション外"},
+  tiers:["自信あり","たぶん","出場はなさそう","–"],ts:["自信","たぶん","なさそう","–"],
+  notes:{aimi:"中央の穴：ノックアウト注意、コアが跳ね返る",atlas:"中央の重力場がコアを引き寄せた後に爆発",clarion:"ラウンドごとに5種類の変化のどれかに変わる",obscura:"ポータルがストライカーとコアを移動させる",night:"中央に加速ゲート",taiko:"中央と壁の太鼓が吹き飛ばす",ahten:"パワーオーブ出現地点6か所、大きなゴールバリア1枚",demon:"2回当てると壊れるゴールバリア、中央のスピーカーが押し出す",inky:"大きなゴールバリア、壊れると大砲が水を発射",oni:"上下の端に加速パッド"}}
+};
+let lang="ko";try{lang=localStorage.getItem("os-lang")||(navigator.language||"").slice(0,2);if(!L[lang])lang="ko"}catch(e){}
+const T=(k,v={})=>String(L[lang][k]).replace(/\{(\w)\}/g,(m,x)=>v[x]??"");
+const TL=i=>L[lang].tiers[i];
+const tierOf=(p,id)=>p.tiers.findIndex(t=>t.includes(id));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=id=>document.getElementById(id);
+const blank=()=>({dev:null,zun:null,nis:null});
+let maps=Object.fromEntries(ALL.map(k=>[k,blank()])),map="aimi",active="dev",mode="tier",saved=[];
+try{const s=JSON.parse(localStorage.getItem("os-maps")||"null");if(s)for(const k in maps)if(s[k])maps[k]=Object.assign(blank(),s[k]);map=localStorage.getItem("os-map")||map;if(!MN[map])map="aimi";saved=JSON.parse(localStorage.getItem("os-saved")||"[]")}catch(e){}
+saved=saved.filter(v=>MN[v.map]).map((v,i)=>({id:v.id||"l"+i,...v}));
+let db=null,me=null,status="conn",canWrite=true,incoming=null;const meta={};
+try{me=localStorage.getItem("os-me")||null}catch(e){}
+const persist=()=>{try{localStorage.setItem("os-map",map);if(!db){localStorage.setItem("os-maps",JSON.stringify(maps));localStorage.setItem("os-saved",JSON.stringify(saved))}}catch(e){}};
+const okId=v=>typeof v==="string"&&NAME[v]?v:null;
+const clean=d=>({dev:okId(d&&d.dev),zun:okId(d&&d.zun),nis:okId(d&&d.nis)});
+const busy={},dirty={};
+async function pushMap(k){if(!db||!canWrite)return;if(busy[k]){dirty[k]=true;return}busy[k]=true;
+ try{do{dirty[k]=false;await db.setMap(k,{...maps[k],by:me||"",at:Date.now()})}while(dirty[k])}
+ catch(e){status="off";paintStatus()}
+ busy[k]=false}
+function setMap(k,obj){maps[k]=obj;render();pushMap(k)}
+function nameOf(id){return (id&&P.some(p=>p.who===id))?id:T("someone")}
+function paintStatus(){const el=$("live");el.className="live"+(status==="live"?" on":"");el.textContent=T({live:"stLive",local:"stLocal",read:"stRead",conn:"stConn",off:"stOff"}[status])}
+const cnt=k=>P.filter(p=>maps[k][p.id]).length;
+const score=pk=>Math.round(P.reduce((a,p)=>a+(pk[p.id]?SC[tierOf(p,pk[p.id])]:0),0)/3);
+
+function texts(){
+ document.documentElement.lang=lang;document.title=T("title");
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
+ $("saveName").placeholder=T("ph");$("resetMap").textContent=T("reset");$("shareBtn").textContent=T("share");paintStatus();
+ $("meSel").innerHTML=`<option value="">${esc(T("whoAmI"))}</option>`+P.map(p=>`<option value="${p.who}"${me===p.who?" selected":""}>${p.who}</option>`).join("");banner();
+ $("lang").innerHTML=[["ko","한국어"],["en","English"],["ja","日本語"]].map(([k,l])=>`<button data-l="${k}" aria-pressed="${lang===k}">${l}</button>`).join("");
+}
+function mapList(){
+ $("maps").innerHTML=GROUPS.map(([g,ids])=>`<h3>${esc(L[lang].groups[g])}</h3><div class="grp">${ids.map(k=>`<button class="mp" data-map="${k}" aria-pressed="${map===k}"><img src="${MIMG[k]}" alt=""><span class="n">${esc(MN[k])}</span><span class="f${cnt(k)===3?" full":""}">${T("filled",{n:cnt(k)})}</span></button>`).join("")}</div>`).join("");
+}
+function hero(){
+ $("mapImg").src=MBIG[map];$("mapName").textContent=MN[map];$("mapNote").textContent=L[lang].notes[map];$("mapGrp").textContent=L[lang].groups[GOF[map]];
+ const others=ALL.filter(k=>k!==map&&cnt(k));
+ $("copyFrom").innerHTML=`<option value="">${esc(T("copy"))}</option>`+others.map(k=>`<option value="${k}">${esc(MN[k])} (${cnt(k)}/3)</option>`).join("");
+ $("copyFrom").disabled=!others.length;
+ const s=score(maps[map]);$("score").textContent=s;$("meter").style.width=s+"%";
+ const m=meta[map];$("last").textContent=db&&m&&m.at?T("lastBy",{w:nameOf(m.by),t:new Date(m.at).toLocaleString(lang,{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}):"";
+ const mine=saved.filter(v=>v.map===map).map(v=>[v,v.id]);
+ $("savedWrap").hidden=!mine.length;
+ $("saved").innerHTML=mine.map(([v,i])=>`<button class="row" data-v="${esc(i)}"><span class="ims">${P.map(p=>`<img src="${IMG[v.pk[p.id]]}" alt="" style="--c:${p.c}">`).join("")}</span><span class="tx"><b>${esc(v.name)}</b>${P.map(p=>esc(NAME[v.pk[p.id]])).join(" · ")} · ${score(v.pk)}${db&&v.by?` · ${esc(T("byW",{w:nameOf(v.by)}))}`:""}</span>${canWrite?`<span class="del" role="button" data-del="${esc(i)}">${T("del")}</span>`:""}</button>`).join("");
+}
+function slots(){
+ const pick=maps[map];
+ $("slots").innerHTML=P.map(p=>{const id=pick[p.id];const t=id?tierOf(p,id):-1;
+  return `<button class="slot" style="--c:${p.c}" data-s="${p.id}" aria-pressed="${active===p.id}">
+  <div class="pic${id?" on":""}" style="${id?`background-image:url('${IMG[id]}')`:""}"></div>
+  <div><div class="role">${T(p.role)}</div><div class="who">${p.who}</div>
+  <div class="pick">${id?`${esc(NAME[id])} <span class="badge" style="--c:${TC[t]}">${esc(TL(t))}</span>`:T("none")}</div></div>
+  ${id?`<span class="clr" data-x="${p.id}" role="button" aria-label="${p.who} ${T("clear")}">×</span>`:""}</button>`}).join("");
+}
+function tile(id){
+ const pick=maps[map];const p=P.find(x=>x.id===active);const t=tierOf(p,id);
+ const owner=P.find(x=>x.id!==active&&pick[x.id]===id);
+ const dots=P.filter(x=>x.id!==active&&tierOf(x,id)===0).map(x=>`<i style="--d:${x.c}" title="${esc(T("alsoTop",{w:x.who}))}"></i>`).join("");
+ return `<button class="ch${t===0?" top":""}${pick[active]===id?" sel":""}" style="--c:${p.c};--tc:${TC[t]}" data-id="${id}" ${owner?"disabled":""} aria-label="${esc(NAME[id])}, ${esc(TL(t))}">
+ <img src="${IMG[id]}" alt=""><span class="nm">${esc(NAME[id])}</span><span class="tg">${esc(L[lang].ts[t])}</span><span class="dots">${dots}</span>
+ ${owner?`<span class="used">${esc(T("used",{w:owner.who}))}</span>`:""}</button>`;
+}
+function pool(){
+ const p=P.find(x=>x.id===active);
+ $("pickTitle").textContent=T("pickT",{w:p.who,r:T(p.role)});
+ $("view").innerHTML=[["tier",T("byTier")],["all",T("all")]].map(([k,l])=>`<button data-m="${k}" aria-pressed="${mode===k}">${l}</button>`).join("");
+ $("legend").innerHTML=`<span>${esc(T("topB",{w:p.who}))}</span>`+P.filter(x=>x.id!==active).map(x=>`<span><i style="background:${x.c}"></i>${esc(T("alsoTop",{w:x.who}))}</span>`).join("");
+ $("pool").innerHTML=mode==="tier"
+  ? p.tiers.map((t,i)=>`<div class="tier"><h3><span class="badge" style="--c:${TC[i]}">${esc(TL(i))}</span>${esc(T("n",{n:t.length}))}</h3><div class="grid">${t.slice().sort((a,b)=>NAME[a].localeCompare(NAME[b])).map(tile).join("")}</div></div>`).join("")
+  : `<div class="tier"><div class="grid">${CH.map(c=>tile(c[0])).join("")}</div></div>`;
+}
+function tipHTML(id){
+ const pick=maps[map];const owner=P.find(x=>pick[x.id]===id);
+ return `<b class="h">${esc(NAME[id])}</b>`+P.map(p=>{const t=tierOf(p,id);return `<div class="ln"><i style="--d:${p.c}"></i><span>${p.who} <span style="color:var(--mute)">${T(p.role)}</span></span><span class="badge" style="--c:${TC[t]}">${esc(TL(t))}</span></div>`}).join("")
+  +(owner?`<div class="ln"><small>${esc(T("inUse",{w:owner.who}))}</small></div>`:"");
+}
+function showTip(el){const tp=$("tip");tp.innerHTML=tipHTML(el.dataset.id);const r=el.getBoundingClientRect();tp.classList.add("on");
+ const w=tp.offsetWidth,h=tp.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-8;
+ if(y<8)y=r.bottom+8;x=Math.max(8,Math.min(x,innerWidth-w-8));tp.style.left=x+"px";tp.style.top=y+"px"}
+const hideTip=()=>$("tip").classList.remove("on");
+document.addEventListener("mouseover",e=>{const c=e.target.closest(".ch");c?showTip(c):hideTip()});
+document.addEventListener("focusin",e=>{const c=e.target.closest(".ch");c?showTip(c):hideTip()});
+addEventListener("scroll",hideTip,{passive:true});
+function render(){hideTip();mapList();hero();slots();pool();persist()}
+function goMap(k){map=k;active=P.find(p=>!maps[map][p.id])?.id||"dev";render();
+ const sd=$("maps"),b=sd.querySelector(`.mp[data-map="${k}"]`);if(b&&sd.scrollWidth>sd.clientWidth+4)sd.scrollTo({left:b.offsetLeft-sd.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}
+
+document.addEventListener("click",e=>{
+ const lg=e.target.closest("[data-l]");if(lg){lang=lg.dataset.l;try{localStorage.setItem("os-lang",lang)}catch(er){}texts();render();return}
+ const x=e.target.closest("[data-x]");if(x){if(!canWrite)return;setMap(map,{...maps[map],[x.dataset.x]:null});active=x.dataset.x;render();return}
+ const del=e.target.closest("[data-del]");if(del){e.stopPropagation();const id=del.dataset.del;if(db){db.delLineup(id).catch(()=>{})}saved=saved.filter(v=>v.id!==id);render();return}
+ const v=e.target.closest("[data-v]");if(v){const s=saved.find(x=>x.id===v.dataset.v);if(s&&canWrite)setMap(map,clean(s.pk));return}
+ const mp=e.target.closest("[data-map]");if(mp){goMap(mp.dataset.map);return}
+ const s=e.target.closest("[data-s]");if(s){active=s.dataset.s;slots();pool();return}
+ const m=e.target.closest("[data-m]");if(m){mode=m.dataset.m;pool();return}
+ const c=e.target.closest(".ch");if(c&&!c.disabled&&canWrite){const id=c.dataset.id,pick={...maps[map]};pick[active]=pick[active]===id?null:id;
+  if(pick[active]){const nx=P.find(p=>!pick[p.id]);if(nx)active=nx.id}setMap(map,pick)}
+});
+$("copyFrom").addEventListener("change",e=>{const k=e.target.value;if(k&&maps[k]&&canWrite)setMap(map,{...maps[k]})});
+$("resetMap").addEventListener("click",()=>{if(!canWrite)return;active="dev";setMap(map,blank())});
+$("saveForm").addEventListener("submit",e=>{e.preventDefault();
+ if(P.some(p=>!maps[map][p.id])){$("saveName").value="";$("saveName").placeholder=T("phFull");return}
+ const item={name:$("saveName").value.trim().slice(0,30)||T("def",{n:saved.filter(s=>s.map===map).length+1}),map,pk:{...maps[map]},by:me||"",at:Date.now()};
+ $("saveName").value="";$("saveName").placeholder=T("ph");
+ if(db){db.addLineup(item).catch(()=>{})}else{saved.unshift({id:"l"+Date.now(),...item});render()}});
+function alertLine(){$("saveName").placeholder="Storage full";}
+texts();render();goMap(map);
+const enc=()=>ALL.filter(k=>cnt(k)).map(k=>k+":"+P.map(p=>maps[k][p.id]||"").join(",")).join(";");
+try{const h=new URLSearchParams(location.hash.slice(1)).get("b");if(h){incoming={};for(const part of h.split(";")){const [k,v]=part.split(":");if(!MN[k]||!v)continue;const a=v.split(",");incoming[k]=clean({dev:a[0],zun:a[1],nis:a[2]})}if(!Object.keys(incoming).length)incoming=null}}catch(e){}
+function banner(){const b=$("banner");if(!incoming){b.hidden=true;return}b.hidden=false;
+ b.innerHTML=`<span>${esc(T("gotLink",{n:Object.keys(incoming).length}))}</span><button id="inApply">${esc(T("apply"))}</button><button class="g" id="inClose">${esc(T("close"))}</button>`;
+ $("inApply").onclick=()=>{for(const k in incoming){maps[k]=incoming[k];pushMap(k)}const first=Object.keys(incoming)[0];incoming=null;history.replaceState(null,"",location.pathname);banner();goMap(first)};
+ $("inClose").onclick=()=>{incoming=null;history.replaceState(null,"",location.pathname);banner()}}
+$("meSel").addEventListener("change",e=>{me=e.target.value||null;try{me?localStorage.setItem("os-me",me):localStorage.removeItem("os-me")}catch(er){}});
+$("shareBtn").addEventListener("click",async()=>{const url=location.origin+location.pathname+"#b="+enc();const btn=$("shareBtn");
+ try{await navigator.clipboard.writeText(url);btn.textContent=T("copied")}catch(e){window.prompt(T("share"),url)}setTimeout(()=>btn.textContent=T("share"),1800)});
+banner();
+(async()=>{
+ const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!cfg.databaseURL){status="local";paintStatus();return}
+ const timer=setTimeout(()=>{if(status==="conn"){status="off";paintStatus()}},10000);
+ const load=src=>new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=no;document.head.append(el)});
+ try{await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js")}
+ catch(e){clearTimeout(timer);status="off";paintStatus();return}
+ const app=firebase.initializeApp(cfg);const fdb=app.database();const root=(cfg.room||"omega-summit").replace(/[^\w-]/g,"");
+ db={setMap:(k,v)=>fdb.ref(root+"/maps/"+k).set(v),addLineup:v=>fdb.ref(root+"/lineups").push(v),delLineup:id=>fdb.ref(root+"/lineups/"+id).remove()};
+ let gotM=false,gotL=false;const done=()=>{if(gotM&&gotL){clearTimeout(timer);status="live";paintStatus()}};
+ fdb.ref(root+"/maps").on("value",snap=>{
+  const val=snap.val()||{};const fresh=Object.fromEntries(ALL.map(k=>[k,blank()]));const changed=[];
+  for(const k of ALL){const v=val[k];if(v){fresh[k]=clean(v);meta[k]={by:typeof v.by==="string"?v.by:"",at:+v.at||0}}else delete meta[k];
+   if(busy[k])fresh[k]=maps[k];if(k===map&&gotM)for(const p of P)if(fresh[k][p.id]!==maps[k][p.id])changed.push(p.id)}
+  maps=fresh;gotM=true;render();done();
+  for(const id of changed){const el=document.querySelector(`.slot[data-s="${id}"]`);if(el){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}
+ },()=>{status="off";paintStatus()});
+ fdb.ref(root+"/lineups").orderByChild("at").limitToLast(300).on("value",snap=>{
+  const val=snap.val()||{};
+  saved=Object.entries(val).map(([id,v])=>({id,name:String(v.name||"").slice(0,30),map:MN[v.map]?v.map:"",pk:clean(v.pk),by:typeof v.by==="string"?v.by:"",at:+v.at||0})).filter(v=>v.map&&P.every(p=>v.pk[p.id])).sort((a,b)=>b.at-a.at);
+  gotL=true;render();done();
+ },()=>{});
+})();
+}
+</script>
+</body>
+</html>
