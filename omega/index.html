@@ -117,9 +117,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .role{font-size:11px;font-weight:700;color:var(--c)}
 .who{font-family:"Chakra Petch",sans-serif;font-size:19px;font-weight:700;line-height:1.1}
 .pick{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awc{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;font-weight:700;color:var(--mute);border:1px dashed var(--line);border-radius:99px;padding:2px 9px 2px 4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px}
+.awc.on{border-style:solid;border-color:var(--c);color:var(--ink);background:var(--bg)}
+.awc img{width:22px;height:22px;object-fit:contain;flex:none}
+.awc:not(.on){padding-left:9px}
+.awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.aw{border:2px solid transparent;border-radius:12px;background:var(--card);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.2;min-height:118px;transition:transform .12s,border-color .12s}
+.aw img{width:64px;height:64px;object-fit:contain}
+.aw:hover{transform:translateY(-2px);border-color:var(--c)}
+.aw.sel{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.aw .who2{display:flex;gap:3px;min-height:10px}.aw .who2 i{width:9px;height:9px;border-radius:50%;background:var(--d)}
 .clr{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:18px}
 .clr:hover{background:var(--bg)}
-@media(max-width:600px){.slots{gap:6px}.slot{grid-template-columns:1fr;padding:6px;gap:4px;justify-items:center;text-align:center}.slot .pic{width:52px;height:52px}.who{font-size:15px}.role{font-size:10px}.pick{font-size:12px;max-width:100%}.pick .badge{display:none}}
+@media(max-width:600px){.awc span{display:none}.awc.on{padding:2px}.awc:not(.on)::before{content:"+";font-size:14px}.awg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.aw img{width:52px;height:52px}.slots{gap:6px}.slot{grid-template-columns:1fr;padding:6px;gap:4px;justify-items:center;text-align:center}.slot .pic{width:52px;height:52px}.who{font-size:15px}.role{font-size:10px}.pick{font-size:12px;max-width:100%}.pick .badge{display:none}}
 </style>
 <div class="dock"><div class="slots" id="slots"></div></div>
 
@@ -177,6 +187,8 @@ const MIMG=Object.fromEntries(MIDS.map(k=>[k,"img/mt/"+k+".webp"]));
 const MBIG=Object.fromEntries(MIDS.map(k=>[k,"img/m/"+k+".webp"]));
 const CH=[["ai","Ai.Mi"],["asher","Asher"],["atlas","Atlas"],["drekar","Drek'ar"],["dubu","Dubu"],["era","Era"],["estelle","Estelle"],["finii","Finii"],["juliette","Juliette"],["juno","Juno"],["kai","Kai"],["kazan","Kazan"],["luna","Luna"],["mako","Mako"],["nao","Nao"],["octavia","Octavia"],["rasmus","Rasmus"],["rune","Rune"],["vyce","Vyce"],["x","X"],["zentaro","Zentaro"]];
 const NAME=Object.fromEntries(CH);
+const AW=[{"id": "MovementAbilitiesTeleport", "g": "gk", "n": {"ko": "탈출 버튼", "en": "Eject Button", "ja": "発射ボタン"}}, {"id": "GainRampingSpeed", "g": "gk", "n": {"ko": "추진력 장화", "en": "Momentum Boots", "ja": "原動力のブーツ"}}, {"id": "GoalArcPower", "g": "gk", "n": {"ko": "건장한 견갑", "en": "Powerhouse Pauldrons", "ja": "強豪の肩甲"}}, {"id": "RangedStrike", "g": "gk", "n": {"ko": "스트라이크 샷", "en": "Strike Shot", "ja": "ストライクショット"}}, {"id": "IncreasedSpeedCrossingMidfield", "g": "fw", "n": {"ko": "자력 신발창", "en": "Magnetized Soles", "ja": "磁化ソール"}}, {"id": "HitStaggerEnemyCooldownReduction", "g": "fw", "n": {"ko": "난타", "en": "Pummelers", "ja": "強打者"}}, {"id": "HitEnemyDrainThem", "g": "fw", "n": {"ko": "흡수의 지팡이", "en": "Siphoning Wand", "ja": "サイフォンワンド"}}, {"id": "StrikeRockSpeedUp", "g": "fw", "n": {"ko": "능숙한 발길질", "en": "Slick Kicks", "ja": "スリックキック"}}, {"id": "KnockAnythingRecoverStagger", "g": "fw", "n": {"ko": "사악한 완갑", "en": "Vicious Vambrace", "ja": "乱暴な腕甲"}}, {"id": "TakeDownReduceCooldowns", "g": "all", "n": {"ko": "아드레날린 분출", "en": "Adrenaline Rush", "ja": "アドレナリンラッシュ"}}, {"id": "FasterProjectiles2", "g": "all", "n": {"ko": "에어리얼", "en": "Aerials", "ja": "空中技"}}, {"id": "SizeIncrease2", "g": "all", "n": {"ko": "티탄의 선물", "en": "Big Fish", "ja": "タイタンの贈り物"}}, {"id": "SizeIncrease", "g": "all", "n": {"ko": "남다른 몸집", "en": "Built Different", "ja": "別格"}}, {"id": "BuffAndDebuffDuration", "g": "all", "n": {"ko": "오래가는 건전지", "en": "Cast to Last", "ja": "最後のキャスト"}}, {"id": "EnergyCatalyst", "g": "all", "n": {"ko": "촉매", "en": "Catalyst", "ja": "カタリスト"}}, {"id": "FasterDashes2", "g": "all", "n": {"ko": "크로노 부스트", "en": "Chronoboost", "ja": "クロノブースト"}}, {"id": "DistancePower", "g": "all", "n": {"ko": "명사수", "en": "Deadeye", "ja": "デッドアイ"}}, {"id": "EnergyConversion", "g": "all", "n": {"ko": "이기주의자", "en": "Egoist", "ja": "エゴイスト"}}, {"id": "FasterDashes3", "g": "all", "n": {"ko": "폭발적인 입장", "en": "Explosive Entrance", "ja": "爆発的な登場"}}, {"id": "SpecialCooldownAfterRounds", "g": "all", "n": {"ko": "엑스트라 스페셜", "en": "Extra Special", "ja": "エクストラスペシャル"}}, {"id": "HitSpeed", "g": "all", "n": {"ko": "전투 또는 도피", "en": "Fight or Flight", "ja": "戦闘か飛行か"}}, {"id": "HitRockCooldown", "g": "all", "n": {"ko": "뜨거운 기세", "en": "Hotshot", "ja": "腕利き"}}, {"id": "EdgePower", "g": "all", "n": {"ko": "칼날", "en": "Knife's Edge", "ja": "ナイフエッジ"}}, {"id": "FasterProjectiles", "g": "all", "n": {"ko": "미사일 추진력", "en": "Missile Propulsion", "ja": "ミサイル推進力"}}, {"id": "CreationSize", "g": "all", "n": {"ko": "기념비적", "en": "Monumentalist", "ja": "モニュメンタリスト"}}, {"id": "ComboATarget", "g": "all", "n": {"ko": "원투 펀치", "en": "One-Two Punch", "ja": "ワンツーパンチ"}}, {"id": "HitsReduceCooldowns", "g": "all", "n": {"ko": "완벽한 형태", "en": "Perfect Form", "ja": "完全体"}}, {"id": "PrimaryEcho", "g": "all", "n": {"ko": "프라임타임", "en": "Primetime", "ja": "プライムタイム"}}, {"id": "KOKing", "g": "all", "n": {"ko": "프로 파이터", "en": "Prize Fighter", "ja": "賞品ファイター"}}, {"id": "StackingSize", "g": "all", "n": {"ko": "폭주", "en": "Rampage", "ja": "暴れまわる"}}, {"id": "PrimaryAbilityCooldownReduction", "g": "all", "n": {"ko": "속사", "en": "Rapid Fire", "ja": "高速ファイアー"}}, {"id": "FasterProjectiles3", "g": "all", "n": {"ko": "공성 기계", "en": "Siege Machine", "ja": "攻城マシン"}}, {"id": "BlessingSpeed", "g": "all", "n": {"ko": "민첩성의 스파크", "en": "Spark of Agility", "ja": "軽快なスパーク"}}, {"id": "BlessingCooldownRate", "g": "all", "n": {"ko": "집중의 스파크", "en": "Spark of Focus", "ja": "スパーク集束"}}, {"id": "BlessingMaxStagger", "g": "all", "n": {"ko": "탄력의 스파크", "en": "Spark of Resilience", "ja": "快活なスパーク"}}, {"id": "BlessingPower", "g": "all", "n": {"ko": "힘의 스파크", "en": "Spark of Strength", "ja": "スパーク勢力"}}, {"id": "HitsIncreaseSpeedAndPower", "g": "all", "n": {"ko": "다중 중첩", "en": "Stacks on Stacks", "ja": "スタック・オン・スタック"}}, {"id": "IncreasedSpeedWithStagger", "g": "all", "n": {"ko": "경직 활보", "en": "Stagger Swagger", "ja": "千鳥足"}}, {"id": "FasterDashes", "g": "all", "n": {"ko": "슈퍼 서지", "en": "Super Surge", "ja": "スーパーサージ"}}, {"id": "StrikeRockTowardsAllies", "g": "all", "n": {"ko": "팀 플레이어", "en": "Team Player", "ja": "チームプレイヤー"}}, {"id": "CreationSizeLifeTime", "g": "all", "n": {"ko": "영원한 창조자", "en": "Timeless Creator", "ja": "不朽の創造主"}}, {"id": "MovementAbilityCharges", "g": "all", "n": {"ko": "트윈 드라이브", "en": "Twin Drive", "ja": "ツインドライブ"}}, {"id": "ResistFirstHit", "g": "all", "n": {"ko": "저지불가", "en": "Unstoppable", "ja": "抑制不可能"}}];
+const AWM=Object.fromEntries(AW.map(a=>[a.id,a]));const AIMG=id=>"img/a/"+id+".webp";const AN=id=>AWM[id]?(AWM[id].n[lang]||AWM[id].n.en):"";
 const P=[
  {id:"dev",who:"Dev",role:"gk",c:"var(--dev)",tiers:[["asher","atlas","dubu","estelle","mako","era","finii"],["nao","luna","drekar","vyce"],["ai","rune","kai","juno"],["rasmus","zentaro","x","juliette","kazan","octavia"]]},
  {id:"zun",who:"zunyang",role:"fw",c:"var(--zun)",tiers:[["estelle","kai","ai","juliette"],["nao","octavia","zentaro","kazan","drekar","era","mako","asher","rasmus"],["luna","vyce","rune","finii"],["x","juno","dubu","atlas"]]},
@@ -190,20 +202,20 @@ const ALL=GROUPS.flatMap(g=>g[1]);
 const GOF=Object.fromEntries(GROUPS.flatMap(([g,ids])=>ids.map(i=>[i,g])));
 const L={
  ko:{title:"OMEGA SUMMIT 조합 짜기",intro:"맵을 고르고, 자리를 누른 뒤 캐릭터를 고르세요. 같은 맵에서 같은 캐릭터는 한 번만 쓸 수 있어요.",team:"팀 자신감",savT:"이 맵에 저장된 조합",save:"저장",ph:"조합 이름 (예: 기본)",phFull:"세 자리를 모두 채워야 저장돼요",
-  foot:"맵 정보와 이미지: Omega Strikers Wiki (wiki.gg, CC BY-SA). 캐릭터 이미지: TierMaker Omega Strikers 템플릿. 티어는 각자 공유한 티어표를 Dev의 4단계로 맞춘 것.",
-  gk:"골키퍼",fw:"포워드",none:"미선택",pickT:"{w} ({r}) 캐릭터 선택",byTier:"티어별",all:"전체",n:"{n}명",used:"{w} 사용 중",topB:"테두리 강조 = {w}의 '자신 있음'",alsoTop:"{w}도 자신 있음",empty:"",del:"삭제",meW:"나",share:"공유 링크 복사",copied:"링크를 복사했어요",gotLink:"링크로 받은 조합이 있어요 ({n}개 맵)",apply:"불러오기",close:"닫기",whoAmI:"나는…",stLive:"실시간 공유 중",stLocal:"이 브라우저에 저장 · 링크로 공유",stRead:"보기 전용",stConn:"연결 중…",stOff:"연결이 안 돼서 이 브라우저에만 저장 중",lastBy:"마지막 변경: {w} · {t}",someone:"누군가",byW:"{w} 저장",inUse:"이 맵에서 {w}의 픽",clear:"선택 해제",def:"조합 {n}",copy:"다른 맵 조합 복사…",reset:"이 맵 비우기",filled:"{n}/3",
+  foot:"맵 정보와 이미지: Omega Strikers Wiki (wiki.gg, CC BY-SA). 각성 이름·아이콘: 게임 파일. 캐릭터 이미지: TierMaker Omega Strikers 템플릿. 티어는 각자 공유한 티어표를 Dev의 4단계로 맞춘 것.",
+  gk:"골키퍼",fw:"포워드",none:"미선택",pickT:"{w} ({r}) 캐릭터 선택",byTier:"티어별",all:"전체",n:"{n}명",used:"{w} 사용 중",topB:"테두리 강조 = {w}의 '자신 있음'",alsoTop:"{w}도 자신 있음",empty:"",del:"삭제",meW:"나",kCh:"캐릭터",nAw:"{n}개",kAw:"시작 각성",awAdd:"+ 시작 각성",awT:"{w} ({r}) 시작 각성 선택",grpGk:"골키퍼 전용",grpFw:"포워드 전용",grpAll:"공통 각성",awNote:"게임 파일 기준 현재 각성. 다시 누르면 선택 해제돼요. 점 = 같은 각성을 고른 팀원",share:"공유 링크 복사",copied:"링크를 복사했어요",gotLink:"링크로 받은 조합이 있어요 ({n}개 맵)",apply:"불러오기",close:"닫기",whoAmI:"나는…",stLive:"실시간 공유 중",stLocal:"이 브라우저에 저장 · 링크로 공유",stRead:"보기 전용",stConn:"연결 중…",stOff:"연결이 안 돼서 이 브라우저에만 저장 중",lastBy:"마지막 변경: {w} · {t}",someone:"누군가",byW:"{w} 저장",inUse:"이 맵에서 {w}의 픽",clear:"선택 해제",def:"조합 {n}",copy:"다른 맵 조합 복사…",reset:"이 맵 비우기",filled:"{n}/3",
   groups:{rot:"현재 로테이션",out:"로테이션 외"},
   tiers:["자신 있음","아마 가능","출전 안 할 듯","–"],ts:["자신","아마","출전X","–"],
   notes:{aimi:"중앙 구멍: 넉아웃 위험, 코어가 튕겨 나감",atlas:"중앙 중력장이 코어를 끌어당긴 뒤 폭발",clarion:"라운드마다 5가지 변형 중 하나로 바뀜",obscura:"포털이 스트라이커와 코어를 이동시킴",night:"중앙 가속 게이트",taiko:"중앙·벽의 북이 밀쳐냄",ahten:"파워 오브 위치 6곳, 큰 골 배리어 1개",demon:"두 번 맞아야 깨지는 골 배리어, 중앙 스피커가 밀쳐냄",inky:"큰 골 배리어, 배리어가 깨지면 대포가 물을 발사",oni:"위아래 가장자리에 가속 패드"}},
  en:{title:"OMEGA SUMMIT Team Builder",intro:"Choose a map, tap a slot, then pick a character. Each character can be used once per map.",team:"Team confidence",savT:"Lineups saved for this map",save:"Save",ph:"Lineup name (e.g. Default)",phFull:"Fill all three slots to save",
-  foot:"Map info and images: Omega Strikers Wiki (wiki.gg, CC BY-SA). Character images: TierMaker Omega Strikers template. Tiers are each player's own list, mapped to Dev's four categories.",
-  gk:"Goalie",fw:"Forward",none:"Not picked",pickT:"Pick for {w} ({r})",byTier:"By tier",all:"All",n:"{n}",used:"{w} has it",topB:"Highlighted border = {w}: Confident",alsoTop:"{w} also confident",empty:"",del:"Delete",meW:"me",share:"Copy share link",copied:"Link copied",gotLink:"This link has lineups for {n} map(s)",apply:"Load them",close:"Dismiss",whoAmI:"I am…",stLive:"Live, shared",stLocal:"Saved in this browser · share by link",stRead:"View only",stConn:"Connecting…",stOff:"Can't connect, saving in this browser only",lastBy:"Last change: {w} · {t}",someone:"Someone",byW:"saved by {w}",inUse:"{w}'s pick on this map",clear:"Clear pick",def:"Lineup {n}",copy:"Copy from another map…",reset:"Clear this map",filled:"{n}/3",
+  foot:"Map info and images: Omega Strikers Wiki (wiki.gg, CC BY-SA). Awakening names and icons: game files. Character images: TierMaker Omega Strikers template. Tiers are each player's own list, mapped to Dev's four categories.",
+  gk:"Goalie",fw:"Forward",none:"Not picked",pickT:"Pick for {w} ({r})",byTier:"By tier",all:"All",n:"{n}",used:"{w} has it",topB:"Highlighted border = {w}: Confident",alsoTop:"{w} also confident",empty:"",del:"Delete",meW:"me",kCh:"Striker",nAw:"{n}",kAw:"Starting awakening",awAdd:"+ Awakening",awT:"Starting awakening for {w} ({r})",grpGk:"Goalie only",grpFw:"Forward only",grpAll:"General",awNote:"Current awakenings from the game files. Tap again to clear. Dot = teammate with the same pick",share:"Copy share link",copied:"Link copied",gotLink:"This link has lineups for {n} map(s)",apply:"Load them",close:"Dismiss",whoAmI:"I am…",stLive:"Live, shared",stLocal:"Saved in this browser · share by link",stRead:"View only",stConn:"Connecting…",stOff:"Can't connect, saving in this browser only",lastBy:"Last change: {w} · {t}",someone:"Someone",byW:"saved by {w}",inUse:"{w}'s pick on this map",clear:"Clear pick",def:"Lineup {n}",copy:"Copy from another map…",reset:"Clear this map",filled:"{n}/3",
   groups:{rot:"Current rotation",out:"Out of rotation"},
   tiers:["Confident","Maybe","Unlikely","–"],ts:["Conf.","Maybe","Unlikely","–"],
   notes:{aimi:"Center hole: KO risk, bounces the core",atlas:"Center gravity well pulls the core, then explodes",clarion:"Morphs into one of 5 variants each round",obscura:"Portals teleport strikers and the core",night:"Speed gates in the center",taiko:"Drums in the center and walls knock units away",ahten:"6 power orb spots, one large goal barrier",demon:"Goal barrier takes 2 hits, midfield speakers push units",inky:"Large goal barrier; a cannon fires water once it breaks",oni:"Speed boosters along the top and bottom edges"}},
  ja:{title:"OMEGA SUMMIT 編成ツール",intro:"マップを選び、枠を押してからキャラを選んでください。同じマップで同じキャラは1回しか使えません。",team:"チームの自信度",savT:"このマップの保存編成",save:"保存",ph:"編成名（例：基本）",phFull:"3枠すべて埋めると保存できます",
-  foot:"マップ情報・画像：Omega Strikers Wiki（wiki.gg、CC BY-SA）。キャラ画像：TierMaker Omega Strikers テンプレート。ティアは各自のティア表をDevの4段階に合わせたものです。保存はこのブラウザのみ。",
-  gk:"ゴーリー",fw:"フォワード",none:"未選択",pickT:"{w}（{r}）のキャラ選択",byTier:"ティア別",all:"全体",n:"{n}人",used:"{w}が使用中",topB:"枠線の強調 = {w}の「自信あり」",alsoTop:"{w}も自信あり",empty:"",del:"削除",meW:"自分",share:"共有リンクをコピー",copied:"リンクをコピーしました",gotLink:"リンクで受け取った編成があります（{n}マップ）",apply:"読み込む",close:"閉じる",whoAmI:"自分は…",stLive:"リアルタイム共有中",stLocal:"このブラウザに保存・リンクで共有",stRead:"閲覧のみ",stConn:"接続中…",stOff:"接続できないため、このブラウザにのみ保存中",lastBy:"最終変更：{w}・{t}",someone:"誰か",byW:"{w}が保存",inUse:"このマップで{w}がピック中",clear:"選択解除",def:"編成 {n}",copy:"他のマップからコピー…",reset:"このマップをリセット",filled:"{n}/3",
+  foot:"マップ情報・画像：Omega Strikers Wiki（wiki.gg、CC BY-SA）。覚醒の名前・アイコン：ゲームファイル。キャラ画像：TierMaker Omega Strikers テンプレート。ティアは各自のティア表をDevの4段階に合わせたものです。保存はこのブラウザのみ。",
+  gk:"ゴーリー",fw:"フォワード",none:"未選択",pickT:"{w}（{r}）のキャラ選択",byTier:"ティア別",all:"全体",n:"{n}人",used:"{w}が使用中",topB:"枠線の強調 = {w}の「自信あり」",alsoTop:"{w}も自信あり",empty:"",del:"削除",meW:"自分",kCh:"キャラ",nAw:"{n}個",kAw:"開始覚醒",awAdd:"+ 開始覚醒",awT:"{w}（{r}）の開始覚醒を選択",grpGk:"ゴーリー専用",grpFw:"フォワード専用",grpAll:"共通覚醒",awNote:"ゲームファイル基準の現在の覚醒。もう一度押すと解除。点＝同じ覚醒を選んだ味方",share:"共有リンクをコピー",copied:"リンクをコピーしました",gotLink:"リンクで受け取った編成があります（{n}マップ）",apply:"読み込む",close:"閉じる",whoAmI:"自分は…",stLive:"リアルタイム共有中",stLocal:"このブラウザに保存・リンクで共有",stRead:"閲覧のみ",stConn:"接続中…",stOff:"接続できないため、このブラウザにのみ保存中",lastBy:"最終変更：{w}・{t}",someone:"誰か",byW:"{w}が保存",inUse:"このマップで{w}がピック中",clear:"選択解除",def:"編成 {n}",copy:"他のマップからコピー…",reset:"このマップをリセット",filled:"{n}/3",
   groups:{rot:"現在のローテーション",out:"ローテーション外"},
   tiers:["自信あり","たぶん","出場はなさそう","–"],ts:["自信","たぶん","なさそう","–"],
   notes:{aimi:"中央の穴：ノックアウト注意、コアが跳ね返る",atlas:"中央の重力場がコアを引き寄せた後に爆発",clarion:"ラウンドごとに5種類の変化のどれかに変わる",obscura:"ポータルがストライカーとコアを移動させる",night:"中央に加速ゲート",taiko:"中央と壁の太鼓が吹き飛ばす",ahten:"パワーオーブ出現地点6か所、大きなゴールバリア1枚",demon:"2回当てると壊れるゴールバリア、中央のスピーカーが押し出す",inky:"大きなゴールバリア、壊れると大砲が水を発射",oni:"上下の端に加速パッド"}}
@@ -214,15 +226,16 @@ const TL=i=>L[lang].tiers[i];
 const tierOf=(p,id)=>p.tiers.findIndex(t=>t.includes(id));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=id=>document.getElementById(id);
-const blank=()=>({dev:null,zun:null,nis:null});
-let maps=Object.fromEntries(ALL.map(k=>[k,blank()])),map="aimi",active="dev",mode="tier",saved=[];
+const blank=()=>({dev:null,zun:null,nis:null,adev:null,azun:null,anis:null});
+let maps=Object.fromEntries(ALL.map(k=>[k,blank()])),map="aimi",active="dev",mode="tier",kind="ch",saved=[];
 try{const s=JSON.parse(localStorage.getItem("os-maps")||"null");if(s)for(const k in maps)if(s[k])maps[k]=Object.assign(blank(),s[k]);map=localStorage.getItem("os-map")||map;if(!MN[map])map="aimi";saved=JSON.parse(localStorage.getItem("os-saved")||"[]")}catch(e){}
 saved=saved.filter(v=>MN[v.map]).map((v,i)=>({id:v.id||"l"+i,...v}));
 let db=null,me=null,status="conn",canWrite=true,incoming=null;const meta={};
 try{me=localStorage.getItem("os-me")||null}catch(e){}
 const persist=()=>{try{localStorage.setItem("os-map",map);if(!db){localStorage.setItem("os-maps",JSON.stringify(maps));localStorage.setItem("os-saved",JSON.stringify(saved))}}catch(e){}};
 const okId=v=>typeof v==="string"&&NAME[v]?v:null;
-const clean=d=>({dev:okId(d&&d.dev),zun:okId(d&&d.zun),nis:okId(d&&d.nis)});
+const okAw=v=>typeof v==="string"&&AWM[v]?v:null;
+const clean=d=>({dev:okId(d&&d.dev),zun:okId(d&&d.zun),nis:okId(d&&d.nis),adev:okAw(d&&d.adev),azun:okAw(d&&d.azun),anis:okAw(d&&d.anis)});
 const busy={},dirty={};
 async function pushMap(k){if(!db||!canWrite)return;if(busy[k]){dirty[k]=true;return}busy[k]=true;
  try{do{dirty[k]=false;await db.setMap(k,{...maps[k],by:me||"",at:Date.now()})}while(dirty[k])}
@@ -253,7 +266,7 @@ function hero(){
  const m=meta[map];$("last").textContent=db&&m&&m.at?T("lastBy",{w:nameOf(m.by),t:new Date(m.at).toLocaleString(lang,{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}):"";
  const mine=saved.filter(v=>v.map===map).map(v=>[v,v.id]);
  $("savedWrap").hidden=!mine.length;
- $("saved").innerHTML=mine.map(([v,i])=>`<button class="row" data-v="${esc(i)}"><span class="ims">${P.map(p=>`<img src="${IMG[v.pk[p.id]]}" alt="" style="--c:${p.c}">`).join("")}</span><span class="tx"><b>${esc(v.name)}</b>${P.map(p=>esc(NAME[v.pk[p.id]])).join(" · ")} · ${score(v.pk)}${db&&v.by?` · ${esc(T("byW",{w:nameOf(v.by)}))}`:""}</span>${canWrite?`<span class="del" role="button" data-del="${esc(i)}">${T("del")}</span>`:""}</button>`).join("");
+ $("saved").innerHTML=mine.map(([v,i])=>`<button class="row" data-v="${esc(i)}"><span class="ims">${P.map(p=>`<img src="${IMG[v.pk[p.id]]}" alt="" style="--c:${p.c}">`).join("")}</span><span class="tx"><b>${esc(v.name)}</b>${P.map(p=>esc(NAME[v.pk[p.id]])+(v.pk["a"+p.id]?" ("+esc(AN(v.pk["a"+p.id]))+")":"")).join(" · ")} · ${score(v.pk)}${db&&v.by?` · ${esc(T("byW",{w:nameOf(v.by)}))}`:""}</span>${canWrite?`<span class="del" role="button" data-del="${esc(i)}">${T("del")}</span>`:""}</button>`).join("");
 }
 function slots(){
  const pick=maps[map];
@@ -261,7 +274,8 @@ function slots(){
   return `<button class="slot" style="--c:${p.c}" data-s="${p.id}" aria-pressed="${active===p.id}">
   <div class="pic${id?" on":""}" style="${id?`background-image:url('${IMG[id]}')`:""}"></div>
   <div><div class="role">${T(p.role)}</div><div class="who">${p.who}</div>
-  <div class="pick">${id?`${esc(NAME[id])} <span class="badge" style="--c:${TC[t]}">${esc(TL(t))}</span>`:T("none")}</div></div>
+  <div class="pick">${id?`${esc(NAME[id])} <span class="badge" style="--c:${TC[t]}">${esc(TL(t))}</span>`:T("none")}</div>
+  <span class="awc${pick["a"+p.id]?" on":""}" data-awslot="${p.id}" role="button">${pick["a"+p.id]?`<img src="${AIMG(pick["a"+p.id])}" alt=""><span>${esc(AN(pick["a"+p.id]))}</span>`:`<span>${esc(T("awAdd"))}</span>`}</span></div>
   ${id?`<span class="clr" data-x="${p.id}" role="button" aria-label="${p.who} ${T("clear")}">×</span>`:""}</button>`}).join("");
 }
 function tile(id){
@@ -272,10 +286,21 @@ function tile(id){
  <img src="${IMG[id]}" alt=""><span class="nm">${esc(NAME[id])}</span><span class="tg">${esc(L[lang].ts[t])}</span><span class="dots">${dots}</span>
  ${owner?`<span class="used">${esc(T("used",{w:owner.who}))}</span>`:""}</button>`;
 }
+function awPool(p){
+ const pick=maps[map],cur=pick["a"+p.id];
+ $("pickTitle").textContent=T("awT",{w:p.who,r:T(p.role)});
+ $("view").innerHTML=[["ch",T("kCh")],["aw",T("kAw")]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${kind===k}">${l}</button>`).join("");
+ $("legend").innerHTML=`<span>${esc(T("awNote"))}</span>`;
+ const card=a=>{const users=P.filter(x=>x.id!==p.id&&pick["a"+x.id]===a.id);return `<button class="aw${cur===a.id?" sel":""}" style="--c:${p.c}" data-aw="${a.id}"><img src="${AIMG(a.id)}" alt="" loading="lazy"><span>${esc(AN(a.id))}</span><span class="who2">${users.map(x=>`<i style="--d:${x.c}" title="${x.who}"></i>`).join("")}</span></button>`};
+ const role=AW.filter(a=>a.g===p.role),all=AW.filter(a=>a.g==="all").slice().sort((a,b)=>AN(a.id).localeCompare(AN(b.id),lang));
+ $("pool").innerHTML=`<div class="tier"><h3><span class="badge" style="--c:${p.c}">${esc(T(p.role==="gk"?"grpGk":"grpFw"))}</span>${esc(T("nAw",{n:role.length}))}</h3><div class="awg">${role.map(card).join("")}</div></div>`
+  +`<div class="tier"><h3><span class="badge" style="--c:#64748b">${esc(T("grpAll"))}</span>${esc(T("nAw",{n:all.length}))}</h3><div class="awg">${all.map(card).join("")}</div></div>`;
+}
 function pool(){
  const p=P.find(x=>x.id===active);
+ if(kind==="aw"){awPool(p);return}
  $("pickTitle").textContent=T("pickT",{w:p.who,r:T(p.role)});
- $("view").innerHTML=[["tier",T("byTier")],["all",T("all")]].map(([k,l])=>`<button data-m="${k}" aria-pressed="${mode===k}">${l}</button>`).join("");
+ $("view").innerHTML=[["ch",T("kCh")],["aw",T("kAw")]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${kind===k}">${l}</button>`).join("")+`<span style="width:6px"></span>`+[["tier",T("byTier")],["all",T("all")]].map(([k,l])=>`<button data-m="${k}" aria-pressed="${mode===k}">${l}</button>`).join("");
  $("legend").innerHTML=`<span>${esc(T("topB",{w:p.who}))}</span>`+P.filter(x=>x.id!==active).map(x=>`<span><i style="background:${x.c}"></i>${esc(T("alsoTop",{w:x.who}))}</span>`).join("");
  $("pool").innerHTML=mode==="tier"
   ? p.tiers.map((t,i)=>`<div class="tier"><h3><span class="badge" style="--c:${TC[i]}">${esc(TL(i))}</span>${esc(T("n",{n:t.length}))}</h3><div class="grid">${t.slice().sort((a,b)=>NAME[a].localeCompare(NAME[b])).map(tile).join("")}</div></div>`).join("")
@@ -303,6 +328,9 @@ document.addEventListener("click",e=>{
  const del=e.target.closest("[data-del]");if(del){e.stopPropagation();const id=del.dataset.del;if(db){db.delLineup(id).catch(()=>{})}saved=saved.filter(v=>v.id!==id);render();return}
  const v=e.target.closest("[data-v]");if(v){const s=saved.find(x=>x.id===v.dataset.v);if(s&&canWrite)setMap(map,clean(s.pk));return}
  const mp=e.target.closest("[data-map]");if(mp){goMap(mp.dataset.map);return}
+ const awc=e.target.closest("[data-awslot]");if(awc){e.stopPropagation();active=awc.dataset.awslot;kind="aw";slots();pool();document.querySelector(".bar").scrollIntoView({behavior:"smooth",block:"start"});return}
+ const k2=e.target.closest("[data-k]");if(k2){kind=k2.dataset.k;pool();return}
+ const aw=e.target.closest("[data-aw]");if(aw&&canWrite){const key="a"+active,pk={...maps[map]};pk[key]=pk[key]===aw.dataset.aw?null:aw.dataset.aw;setMap(map,pk);return}
  const s=e.target.closest("[data-s]");if(s){active=s.dataset.s;slots();pool();return}
  const m=e.target.closest("[data-m]");if(m){mode=m.dataset.m;pool();return}
  const c=e.target.closest(".ch");if(c&&!c.disabled&&canWrite){const id=c.dataset.id,pick={...maps[map]};pick[active]=pick[active]===id?null:id;
@@ -317,8 +345,8 @@ $("saveForm").addEventListener("submit",e=>{e.preventDefault();
  if(db){db.addLineup(item).catch(()=>{})}else{saved.unshift({id:"l"+Date.now(),...item});render()}});
 function alertLine(){$("saveName").placeholder="Storage full";}
 texts();render();goMap(map);
-const enc=()=>ALL.filter(k=>cnt(k)).map(k=>k+":"+P.map(p=>maps[k][p.id]||"").join(",")).join(";");
-try{const h=new URLSearchParams(location.hash.slice(1)).get("b");if(h){incoming={};for(const part of h.split(";")){const [k,v]=part.split(":");if(!MN[k]||!v)continue;const a=v.split(",");incoming[k]=clean({dev:a[0],zun:a[1],nis:a[2]})}if(!Object.keys(incoming).length)incoming=null}}catch(e){}
+const enc=()=>ALL.filter(k=>cnt(k)||P.some(p=>maps[k]["a"+p.id])).map(k=>k+":"+[...P.map(p=>maps[k][p.id]||""),...P.map(p=>maps[k]["a"+p.id]||"")].join(",")).join(";");
+try{const h=new URLSearchParams(location.hash.slice(1)).get("b");if(h){incoming={};for(const part of h.split(";")){const [k,v]=part.split(":");if(!MN[k]||!v)continue;const a=v.split(",");incoming[k]=clean({dev:a[0],zun:a[1],nis:a[2],adev:a[3],azun:a[4],anis:a[5]})}if(!Object.keys(incoming).length)incoming=null}}catch(e){}
 function banner(){const b=$("banner");if(!incoming){b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<span>${esc(T("gotLink",{n:Object.keys(incoming).length}))}</span><button id="inApply">${esc(T("apply"))}</button><button class="g" id="inClose">${esc(T("close"))}</button>`;
  $("inApply").onclick=()=>{for(const k in incoming){maps[k]=incoming[k];pushMap(k)}const first=Object.keys(incoming)[0];incoming=null;history.replaceState(null,"",location.pathname);banner();goMap(first)};
