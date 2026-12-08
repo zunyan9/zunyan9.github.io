@@ -4,24 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMEGA SUMMIT 모의 드래프트</title>
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 대회 밴픽 연습 화면, 빠르고 분명하게
-   IDEA: 방송 화면의 밴픽 보드 — 왼쪽 블루, 오른쪽 레드, 가운데 현재 차례
-   PICTURE: 양 팀 픽 슬롯과 밴 슬롯, 그 아래 맵 또는 캐릭터 그리드
-   COLOUR/TYPE: 짙은 보라 바탕, 블루 #3b82f6 / 레드 #ef4444, 우리 팀 선수색은 조합판과 동일
-   LAYOUT: 상단 진행 바 → 블루|차례|레드 → 선택 그리드, 좁은 화면은 위아래로 쌓기 */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#15121f);--card:light-dark(#fff,#211c31);--ink:light-dark(#1b1530,#f1ecff);--mute:light-dark(#6b6385,#a49cbf);--line:light-dark(#ddd6ee,#342d4a);--blue:#3b82f6;--red:#ef4444;--dev:#14b8a6;--zun:#ff5d73;--nis:#f5b311}
+   IDEA: 방송 화면의 밴픽 보드 — 왼쪽 블루 감독, 오른쪽 레드 감독, 가운데 현재 차례
+   PICTURE: 양 팀 픽·밴·각성 슬롯, 그 아래 맵/캐릭터/각성 그리드
+   COLOUR/TYPE: 짙은 보라 바탕, 블루 #3b82f6 / 레드 #ef4444, Chakra Petch + Noto Sans KR
+   LAYOUT: 상단 방·자리 → 진행 바 → 블루|차례|레드 → 선택 그리드, 좁은 화면은 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#15121f);--card:light-dark(#fff,#211c31);--ink:light-dark(#1b1530,#f1ecff);--mute:light-dark(#6b6385,#a49cbf);--line:light-dark(#ddd6ee,#342d4a);--blue:#3b82f6;--red:#ef4444}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,b.num{font-family:"Chakra Petch","Noto Sans KR",sans-serif}
-button,select,input{font:inherit;color:inherit}button{cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;flex:none}
+h1,h2{font-family:"Chakra Petch","Noto Sans KR",sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;flex:none}
 .seg button{border:0;background:transparent;border-radius:9px;padding:6px 12px;min-height:38px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:42px;padding:0 14px;font-size:14px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -32,97 +35,110 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-o
 .top a{color:var(--mute);font-size:14px}
 .wrap{max-width:1200px;margin:0 auto;padding:16px max(3vw,14px) 48px}
 </style>
-<header class="top"><div><h1 data-i="title"></h1><a href="./" data-i="back"></a></div><div style="display:flex;gap:8px;align-items:center"><div class="seg"><button id="snd" aria-pressed="true"></button></div><div class="seg" id="lang"></div></div></header>
+<header class="top"><div><h1 data-i="title"></h1><a href="./" data-i="back"></a></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg"><button id="snd" aria-pressed="true"></button></div><div class="seg" id="lang"></div></div></header>
 
 <div class="wrap">
 <style>
+.room{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.room .code{font-family:"Chakra Petch",sans-serif;font-size:24px;font-weight:700;letter-spacing:.12em}
+.room .lab{font-size:12px;color:var(--mute)}
+.seats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.seat{display:flex;align-items:center;gap:8px;border:2px solid var(--tc);border-radius:12px;padding:6px 10px;min-height:44px;background:var(--bg);font-size:14px}
+.seat b{color:var(--tc)}
+.seat button{border:0;border-radius:8px;background:var(--tc);color:#fff;font-weight:700;min-height:32px;padding:0 10px;font-size:13px}
+.seat button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.views{font-size:13px;color:var(--mute)}
 .setup{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .setup h2{margin:0;font-size:22px}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.row>span{font-size:14px;color:var(--mute);min-width:7em}
+.row>span{font-size:14px;color:var(--mute);min-width:8em}
 .mapchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .mapchk label{display:flex;gap:8px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer}
 .mapchk img{width:56px;height:32px;object-fit:cover;border-radius:5px}
-.go{border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;min-height:48px;padding:0 22px;justify-self:start}
 .note{font-size:13px;color:var(--mute);margin:0}
+.join{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.join input{font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px;width:9em;text-transform:uppercase;letter-spacing:.1em}
+.ro .seg button:not([aria-pressed=true]),.ro .mapchk input{pointer-events:none;opacity:.5}
 </style>
+<section class="room" id="room" hidden></section>
 <section class="setup" id="setup">
  <h2 data-i="setupT"></h2>
- <div class="row"><span data-i="ourSide"></span><div class="seg" id="sideSeg"></div></div>
- <div class="row"><span data-i="mapA"></span><div class="seg" id="mapASeg"></div></div>
- <div class="row"><span data-i="opp"></span><div class="seg" id="oppSeg"></div></div>
- <div class="row"><span data-i="timer"></span><div class="seg" id="timerSeg"></div></div>
- <div><div style="font-size:14px;color:var(--mute);margin-bottom:6px" data-i="pool"></div><div class="mapchk" id="mapchk"></div></div>
- <p class="note" data-i="ruleNote"></p>
- <button class="go" id="start" data-i="start"></button>
+ <div class="row"><span data-i="modeL"></span><div class="seg" id="modeSeg"></div></div>
+ <div class="join" id="joinRow" hidden><button class="btn pri" id="mkRoom" data-i="mkRoom"></button><span class="note" data-i="or"></span><input id="joinCode" maxlength="5" placeholder="ABCDE" aria-label="code"><button class="btn" id="joinBtn" data-i="joinBtn"></button></div>
+ <div id="cfgBox" class="setup" style="padding:0;border:0;background:transparent">
+  <div class="row"><span data-i="mapA"></span><div class="seg" id="mapASeg"></div></div>
+  <div class="row" id="autoRow"><span data-i="autoL"></span><div class="seg" id="autoSeg"></div></div>
+  <div class="row"><span data-i="awL"></span><div class="seg" id="awSeg"></div></div>
+  <div class="row"><span data-i="timer"></span><div class="seg" id="timerSeg"></div></div>
+  <div><div style="font-size:14px;color:var(--mute);margin-bottom:6px" data-i="pool"></div><div class="mapchk" id="mapchk"></div></div>
+  <p class="note" data-i="ruleNote"></p>
+ </div>
+ <button class="btn pri" id="start" data-i="start" style="justify-self:start;min-height:48px;padding:0 22px"></button>
 </section>
 
 <style>
-.board{display:none}
-.board.on{display:block}
+.board{display:none}.board.on{display:block}
 .prog{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .prog span{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.prog span.b{border-color:var(--blue)}.prog span.r{border-color:var(--red)}
+.prog span.b{border-color:var(--blue)}.prog span.r{border-color:var(--red)}.prog span.a{border-color:#7c3aed}
 .prog span.done{opacity:.45}
 .prog span.now{color:#fff;background:var(--tc);border-color:var(--tc);opacity:1}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .team{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .team.blue{border-color:var(--blue)}.team.red{border-color:var(--red)}
-.team h3{margin:0;font-family:"Chakra Petch",sans-serif;font-size:18px;display:flex;justify-content:space-between;align-items:center}
-.team h3 small{font-family:"Noto Sans KR",sans-serif;font-size:12px;color:var(--mute);font-weight:500}
+.team h3{margin:0;font-family:"Chakra Petch",sans-serif;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.team h3 small{font-family:"Noto Sans KR",sans-serif;font-size:12px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--mute)}
 .pk{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;border-radius:12px;background:var(--bg);padding:6px;min-height:68px}
 .pk .im{width:56px;height:56px;border-radius:10px;background:var(--line) center/cover}
 .pk b{display:block;font-size:15px}.pk small{font-size:12px;color:var(--mute)}
 .pk.now{outline:3px solid var(--tc);outline-offset:-1px}
-.bans{display:flex;gap:6px;flex-wrap:wrap}
+.awk{display:flex;align-items:center;gap:8px;border-radius:12px;background:var(--bg);padding:6px;min-height:52px;font-size:14px;font-weight:700}
+.awk img{width:40px;height:40px;object-fit:contain}
+.awk .q{width:40px;height:40px;border-radius:8px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mute)}
+.bans{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ban{position:relative;width:46px;height:46px;border-radius:9px;background:var(--line) center/cover;filter:grayscale(1)}
 .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 46%,#e11d48 46% 54%,transparent 54%)}
 .ban.empty{filter:none;border:2px dashed var(--line);background:transparent}.ban.empty::after{display:none}
 .mid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center}
 .turn{font-family:"Chakra Petch","Noto Sans KR",sans-serif;font-size:clamp(20px,2.6vw,28px);line-height:1.15;color:var(--tc)}
+.wait{font-size:13px;color:var(--mute)}
 .clock{font-family:"Chakra Petch",sans-serif;font-size:34px;font-weight:700}
 .mapres{width:100%;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/9;background:#000}
 .mapres img{width:100%;height:100%;object-fit:cover;display:block}
 .mapres b{position:absolute;left:10px;bottom:8px;color:#fff;text-shadow:0 1px 4px #000;font-family:"Chakra Petch",sans-serif;font-size:18px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.ctl button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 14px;font-size:14px}
-.ctl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.who{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.who button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;font-weight:700}
-.who button[aria-pressed=true]{border-color:var(--c);background:var(--c);color:#fff}
-.who button:disabled{opacity:.35;cursor:not-allowed}
+.slotpick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.slotpick button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700}
+.slotpick button[aria-pressed=true]{border-color:var(--tc);background:var(--tc);color:#fff}
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;order:-1}}
 </style>
 <section class="board" id="board">
  <div class="prog" id="prog"></div>
- <div class="stage">
-  <div class="team blue" id="tBlue"></div>
-  <div class="mid" id="mid"></div>
-  <div class="team red" id="tRed"></div>
- </div>
+ <div class="stage"><div class="team blue" id="tBlue"></div><div class="mid" id="mid"></div><div class="team red" id="tRed"></div></div>
 </section>
 
 <style>
 .pool{margin-top:16px}
 .pool h2{margin:0 0 6px;font-size:19px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:0 0 8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .ch{position:relative;border:2px solid transparent;border-radius:12px;padding:0;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
 .ch img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .ch .nm{font-size:13px;font-weight:700;padding:3px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch .dots{position:absolute;top:5px;left:5px;display:flex;gap:3px}
-.ch .dots i{width:11px;height:11px;border-radius:50%;background:var(--d);box-shadow:0 0 0 2px #0009}
 .ch .st{position:absolute;inset:auto 0 30px;text-align:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
-.ch:disabled{cursor:not-allowed}.ch:disabled img{filter:grayscale(1) brightness(.4)}
-@media(hover:hover){.ch:hover:not(:disabled){border-color:var(--tc);transform:translateY(-2px)}}
+.ch:disabled img{filter:grayscale(1) brightness(.4)}
+.awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.aw{border:2px solid transparent;border-radius:12px;background:var(--card);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.2;min-height:112px}
+.aw img{width:60px;height:60px;object-fit:contain}
+.aw.sel{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .mp{position:relative;border:2px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#000;aspect-ratio:16/9}
 .mp img{width:100%;height:100%;object-fit:cover;display:block}
 .mp b{position:absolute;left:8px;bottom:6px;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
 .mp .st{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700;background:#000a}
-.mp:disabled{cursor:not-allowed}
-@media(hover:hover){.mp:hover:not(:disabled){border-color:var(--tc)}}
+.locked .ch,.locked .mp,.locked .aw{pointer-events:none}
+.locked{opacity:.75}
+@media(hover:hover){.ch:hover:not(:disabled),.mp:hover:not(:disabled),.aw:hover{border-color:var(--tc);transform:translateY(-2px)}}
 .sum{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:none}
 .sum.on{display:block}
 .sum h2{margin:0 0 8px;font-size:20px}
@@ -178,8 +194,9 @@ footer{margin-top:28px;color:var(--mute);font-size:12px}
 .vs .tl{font-size:13px;font-weight:700;opacity:.8}
 @media(max-width:600px){.vs .mid2{grid-template-columns:1fr}.vs .side.b,.vs .side.r{align-items:stretch}.vs .vsT{text-align:center}}
 
+
 </style>
-<section class="pool" id="poolSec"><h2 id="poolT"></h2><div class="legend" id="legend"></div><div id="poolG"></div></section>
+<section class="pool" id="poolSec"><h2 id="poolT"></h2><p class="note" id="poolN" style="margin:0 0 8px"></p><div id="poolG"></div></section>
 <section class="sum" id="sum"></section>
 <footer data-i="foot"></footer>
 <div id="phase"></div>
@@ -192,210 +209,321 @@ const CH=[["ai","Ai.Mi"],["asher","Asher"],["atlas","Atlas"],["drekar","Drek'ar"
 const NAME=Object.fromEntries(CH);const IMG=k=>"img/c/"+k+".webp";
 const MAPS=[["aimi","Ai.Mi's App",1],["atlas","Atlas' Lab",1],["clarion","Clarion Test Chamber",1],["obscura","Gates of Obscura",1],["night","Night Market",1],["taiko","Taiko Temple",1],["ahten","Ahten City",0],["demon","Demon Dais",0],["inky","Inky's Splash Zone",0],["oni","Oni Village",0]];
 const MN=Object.fromEntries(MAPS.map(m=>[m[0],m[1]]));const MIMG=k=>"img/m/"+k+".webp";
-const P=[
- {id:"dev",who:"Dev",role:"gk",c:"var(--dev)",tiers:[["asher","atlas","dubu","estelle","mako","era","finii"],["nao","luna","drekar","vyce"],["ai","rune","kai","juno"],["rasmus","zentaro","x","juliette","kazan","octavia"]]},
- {id:"zun",who:"zunyang",role:"fw",c:"var(--zun)",tiers:[["estelle","kai","ai","juliette"],["nao","octavia","zentaro","kazan","drekar","era","mako","asher","rasmus"],["luna","vyce","rune","finii"],["x","juno","dubu","atlas"]]},
- {id:"nis",who:"Nissi",role:"fw",c:"var(--nis)",tiers:[["mako","juliette","rune","drekar"],["rasmus","vyce"],["octavia","asher","dubu"],["kazan","nao","zentaro","luna","atlas","era","kai","estelle","finii","juno","ai","x"]]}
-];
-const tierOf=(p,id)=>p.tiers.findIndex(t=>t.includes(id));
+const AWL=[["TakeDownReduceCooldowns","아드레날린 분출","Adrenaline Rush","アドレナリンラッシュ"],["IncreasedStatsWhileStaggered","버서커","Berserker","バーサーカー"],["SizeIncrease2","티탄의 선물","Big Fish","タイタンの贈り物"],["SizeIncrease","남다른 몸집","Built Different","別格"],["StaggerPowerConversion","벌크업","Bulk Up","バルクアップ"],["FasterDashes2","크로노 부스트","Chronoboost","クロノブースト"],["DistancePower","명사수","Deadeye","デッドアイ"],["BarrierBuff","철거 전문가","Demolitionist","破壊者"],["FasterDashes3","폭발적인 입장","Explosive Entrance","爆発的な登場"],["AvoidDamageHitHarder","유리 대포","Glass Cannon","ガラスの大砲"],["CounterStrikeHitPower","물리력 행사","Heavy Handed","高飛車"],["MultiHitsReduceCooldowns","강한 충돌","Heavy Impact","ヘビーインパクト"],["HitRockCooldown","뜨거운 기세","Hotshot","腕利き"],["HitCoreGainCDR","내면의 집중","Inner Focus","インナーフォーカス"],["SizePowerConversion","거상의 힘","Might of the Colossus","巨人の力"],["FasterProjectiles","미사일 추진력","Missile Propulsion","ミサイル推進力"],["CreationSize","기념비적","Monumentalist","モニュメンタリスト"],["AvoidHittingGainSpeed","오메가 가속기","Omega Infused Accelerator","オメガアクセラレータ"],["ComboATarget","원투 펀치","One-Two Punch","ワンツーパンチ"],["OrbShare","오브 복제사","Orb Replicator","コピーオーブ"],["HitsReduceCooldowns","완벽한 형태","Perfect Form","完全体"],["CounterStrikeSpeed","빠른 반사신경","Quick Reflexes","超反応"],["StaggerCooldownRateConversion","반향","Reverberation","反響"],["FasterProjectiles3","공성 기계","Siege Machine","攻城マシン"],["BlessingSpeed","민첩성의 스파크","Spark of Agility","軽快なスパーク"],["BlessingCooldownRate","집중의 스파크","Spark of Focus","スパーク集束"],["BlessingMaxStagger","탄력의 스파크","Spark of Resilience","快活なスパーク"],["BlessingPower","힘의 스파크","Spark of Strength","スパーク勢力"],["EmpoweredHitsBuff","특수 훈련","Specialized Training","特殊トレーニング"],["HitsIncreaseSpeedAndPower","다중 중첩","Stacks on Stacks","スタック・オン・スタック"],["HitEnemyBurnThem","쐐기","Stinger","スティンガー"],["FasterDashes","슈퍼 서지","Super Surge","スーパーサージ"],["HitAnythingRestoreStagger","템포 스윙","Tempo Swing","テンポスイング"],["CreationSizeLifeTime","영원한 창조자","Timeless Creator","不朽の創造主"]];const AWM=Object.fromEntries(AWL.map(a=>[a[0],a]));const AIMG=k=>"img/a/"+k+".webp";
 const L={
- ko:{title:"OMEGA SUMMIT 모의 드래프트",back:"← 조합판으로",setupT:"드래프트 설정",ourSide:"우리 팀 진영",mapA:"맵 밴 순서",opp:"상대 팀",timer:"턴 타이머",pool:"맵 풀 (체크한 맵 중에서 밴)",start:"드래프트 시작",
-  ruleNote:"순서: 맵 밴 A1 → B2 → A2 → B1 (맵이 1개 남을 때까지) → 캐릭터 밴 블루 1 → 레드 1 → 픽 블루 1 → 레드 2 → 블루 2 → 레드 1. 밴·픽된 캐릭터는 양 팀 모두 못 고르고, 미러 픽 없음.",
-  blue:"블루",red:"레드",teamA:"A팀",teamB:"B팀",we:"우리",them:"상대",first:"먼저 (A팀)",second:"나중 (B팀)",manual:"직접 조작",auto:"자동 (무작위)",off:"끔",
-  phMapBan:"{t} 맵 밴",phBan:"{t} 캐릭터 밴",phPick:"{t} 픽",turnMapBan:"{t}\n맵을 밴하세요",turnBan:"{t}\n캐릭터를 밴하세요",turnPick:"{t}\n캐릭터를 고르세요 ({n}개)",
-  assign:"누가 고를까요?",undo:"되돌리기",restart:"처음부터",toBuilder:"이 맵·조합으로 조합판 열기",done:"드래프트 끝",map:"경기 맵",bans:"밴",picks:"픽",empty:"비어 있음",
-  banned:"밴",picked:"{t} 픽",mapBanned:"밴됨",poolMap:"맵 선택",poolCh:"캐릭터 선택",legTop:"점 = 우리 팀원의 '자신 있음'",timeUp:"시간 초과 — 무작위로 골랐어요",log:"진행 기록",
-  foot:"대회식 모의 드래프트 · 이 페이지는 이 기기에서만 진행돼요(공유되지 않음).",gk:"골키퍼",fw:"포워드",slot:"{n}번째 픽",sOn:"🔊 소리",sOff:"🔇 소리",phMap:"MAP BAN",phMapS:"맵 밴 단계",phBanP:"STRIKER BAN",phBanS:"캐릭터 밴 단계",phPickP:"PICK PHASE",phPickS:"픽 단계",vsT:"경기 맵",go:"경기 시작!",close:"닫기",showVs:"매치업 다시 보기"},
- en:{title:"OMEGA SUMMIT Mock Draft",back:"← Back to team builder",setupT:"Draft setup",ourSide:"Our side",mapA:"Map ban order",opp:"Opponent",timer:"Turn timer",pool:"Map pool (bans come from checked maps)",start:"Start draft",
-  ruleNote:"Order: map bans A1 → B2 → A2 → B1 (until one map is left) → striker bans Blue 1 → Red 1 → picks Blue 1 → Red 2 → Blue 2 → Red 1. Banned or picked strikers are gone for both teams; no mirror picks.",
-  blue:"Blue",red:"Red",teamA:"Team A",teamB:"Team B",we:"Us",them:"Them",first:"First (Team A)",second:"Second (Team B)",manual:"I control both",auto:"Auto (random)",off:"Off",
-  phMapBan:"{t} map ban",phBan:"{t} ban",phPick:"{t} pick",turnMapBan:"{t}\nban a map",turnBan:"{t}\nban a striker",turnPick:"{t}\npick a striker ({n})",
-  assign:"Who takes this pick?",undo:"Undo",restart:"Restart",toBuilder:"Open this map and lineup in the builder",done:"Draft complete",map:"Match map",bans:"Bans",picks:"Picks",empty:"Empty",
-  banned:"Banned",picked:"{t} pick",mapBanned:"Banned",poolMap:"Choose a map",poolCh:"Choose a striker",legTop:"Dot = a teammate is confident on it",timeUp:"Time's up — picked at random",log:"Draft log",
-  foot:"Tournament-style mock draft · runs on this device only (not shared).",gk:"Goalie",fw:"Forward",slot:"Pick {n}",sOn:"🔊 Sound",sOff:"🔇 Sound",phMap:"MAP BAN",phMapS:"Map ban phase",phBanP:"STRIKER BAN",phBanS:"Striker ban phase",phPickP:"PICK PHASE",phPickS:"Pick phase",vsT:"Match map",go:"Game on!",close:"Close",showVs:"Show matchup again"},
- ja:{title:"OMEGA SUMMIT 模擬ドラフト",back:"← 編成ツールへ",setupT:"ドラフト設定",ourSide:"自チームの陣営",mapA:"マップBAN順",opp:"相手チーム",timer:"ターンタイマー",pool:"マッププール（チェックしたマップからBAN）",start:"ドラフト開始",
-  ruleNote:"順番：マップBAN A1 → B2 → A2 → B1（1つ残るまで）→ キャラBAN ブルー1 → レッド1 → ピック ブルー1 → レッド2 → ブルー2 → レッド1。BAN・ピックされたキャラは両チームとも選べず、ミラーなし。",
-  blue:"ブルー",red:"レッド",teamA:"Aチーム",teamB:"Bチーム",we:"自",them:"相手",first:"先（Aチーム）",second:"後（Bチーム）",manual:"両方とも自分で操作",auto:"自動（ランダム）",off:"オフ",
-  phMapBan:"{t} マップBAN",phBan:"{t} キャラBAN",phPick:"{t} ピック",turnMapBan:"{t}\nマップをBANしてください",turnBan:"{t}\nキャラをBANしてください",turnPick:"{t}\nキャラを選んでください（{n}体）",
-  assign:"誰が使いますか？",undo:"元に戻す",restart:"最初から",toBuilder:"このマップと編成を編成ツールで開く",done:"ドラフト終了",map:"試合マップ",bans:"BAN",picks:"ピック",empty:"空き",
-  banned:"BAN",picked:"{t}ピック",mapBanned:"BAN済み",poolMap:"マップを選択",poolCh:"キャラを選択",legTop:"点＝味方の「自信あり」",timeUp:"時間切れ — ランダムで選びました",log:"進行ログ",
-  foot:"大会形式の模擬ドラフト・この端末でのみ進行（共有されません）。",gk:"ゴーリー",fw:"フォワード",slot:"{n}番目のピック",sOn:"🔊 サウンド",sOff:"🔇 サウンド",phMap:"MAP BAN",phMapS:"マップBANフェーズ",phBanP:"STRIKER BAN",phBanS:"キャラBANフェーズ",phPickP:"PICK PHASE",phPickS:"ピックフェーズ",vsT:"試合マップ",go:"試合開始！",close:"閉じる",showVs:"マッチアップをもう一度"}
+ ko:{title:"OMEGA SUMMIT 모의 드래프트",back:"← 조합판으로",setupT:"드래프트 설정",modeL:"방식",solo:"혼자 연습",online:"온라인 방",mkRoom:"방 만들기",or:"또는 코드로 참가",joinBtn:"참가",
+  mapA:"맵 밴 먼저 하는 팀",autoL:"자동으로 둘 팀",none:"없음",awL:"시작 각성",awAll:"34개 중 자유 선택",awTwo:"무작위 후보 2개 (게임처럼)",timer:"턴 타이머",off:"끔",pool:"맵 풀 (체크한 맵 중에서 밴)",start:"드래프트 시작",
+  ruleNote:"순서: 맵 밴 A1 → B2 → A2 → B1 (맵이 1개 남을 때까지) → 캐릭터 밴 블루 1 → 레드 1 → 픽 블루 1 → 레드 2 → 블루 2 → 레드 1 → 시작 각성 (양 팀 동시, 둘 다 고르면 공개). 밴·픽된 캐릭터는 양 팀 모두 못 고르고 미러 픽 없음.",
+  blue:"블루",red:"레드",roomL:"방 코드",copy:"링크 복사",copied:"복사됨",leave:"나가기",coachB:"블루 감독",coachR:"레드 감독",sit:"참여",stand:"자리 비우기",empty:"빈자리",you:"나",viewers:"{n}명 보는 중",
+  namePrompt:"감독 이름",noRoom:"방을 찾을 수 없어요.",offline:"온라인 방을 쓸 수 없어요 (연결 설정 없음).",
+  phMapBan:"{t} 맵 밴",phBan:"{t} 캐릭터 밴",phPick:"{t} 픽",phAw:"시작 각성",turnMapBan:"{t}\n맵을 밴하세요",turnBan:"{t}\n캐릭터를 밴하세요",turnPick:"{t}\n캐릭터를 고르세요 ({n}개)",turnAw:"양 팀\n시작 각성을 고르세요",
+  waitFor:"{t} 감독 차례예요",awDone:"선택 완료",awHidden:"상대가 고르는 중…",slotQ:"어느 자리에 넣을까요?",
+  undo:"되돌리기",restart:"처음부터",done:"드래프트 끝",map:"경기 맵",bans:"밴",picks:"픽",aws:"시작 각성",player:"Player {n}",
+  banned:"밴",picked:"{t} 픽",mapBanned:"밴됨",poolMap:"맵 선택",poolCh:"캐릭터 선택",poolAw:"시작 각성 선택",timeUp:"시간 초과 — 무작위로 골랐어요",log:"진행 기록",
+  foot:"대회식 모의 드래프트 · 온라인 방은 링크를 아는 사람 누구나 들어올 수 있어요. 감독 자리가 비어 있는 팀은 방에 앉은 감독이 대신 조작할 수 있어요.",
+  sOn:"🔊 소리",sOff:"🔇 소리",phMap:"MAP BAN",phMapS:"맵 밴 단계",phBanP:"STRIKER BAN",phBanS:"캐릭터 밴 단계",phPickP:"PICK PHASE",phPickS:"픽 단계",phAwP:"AWAKENING",phAwS:"시작 각성 선택",vsT:"경기 맵",go:"경기 시작!",close:"닫기",showVs:"매치업 다시 보기"},
+ en:{title:"OMEGA SUMMIT Mock Draft",back:"← Back to team builder",setupT:"Draft setup",modeL:"Mode",solo:"Solo practice",online:"Online room",mkRoom:"Create room",or:"or join with a code",joinBtn:"Join",
+  mapA:"Team that bans maps first",autoL:"Auto-play a team",none:"None",awL:"Starting awakening",awAll:"Free pick from 34",awTwo:"2 random options (like in game)",timer:"Turn timer",off:"Off",pool:"Map pool (bans come from checked maps)",start:"Start draft",
+  ruleNote:"Order: map bans A1 → B2 → A2 → B1 (until one map is left) → striker bans Blue 1 → Red 1 → picks Blue 1 → Red 2 → Blue 2 → Red 1 → starting awakening (both teams at once, revealed when both lock). Banned or picked strikers are gone for both teams; no mirror picks.",
+  blue:"Blue",red:"Red",roomL:"Room code",copy:"Copy link",copied:"Copied",leave:"Leave",coachB:"Blue coach",coachR:"Red coach",sit:"Join",stand:"Leave seat",empty:"Empty",you:"you",viewers:"{n} watching",
+  namePrompt:"Coach name",noRoom:"Room not found.",offline:"Online rooms are unavailable (no connection config).",
+  phMapBan:"{t} map ban",phBan:"{t} ban",phPick:"{t} pick",phAw:"Awakening",turnMapBan:"{t}\nban a map",turnBan:"{t}\nban a striker",turnPick:"{t}\npick a striker ({n})",turnAw:"Both teams\npick a starting awakening",
+  waitFor:"Waiting for the {t} coach",awDone:"Locked in",awHidden:"Opponent is choosing…",slotQ:"Which slot?",
+  undo:"Undo",restart:"Restart",done:"Draft complete",map:"Match map",bans:"Bans",picks:"Picks",aws:"Starting awakening",player:"Player {n}",
+  banned:"Banned",picked:"{t} pick",mapBanned:"Banned",poolMap:"Choose a map",poolCh:"Choose a striker",poolAw:"Choose a starting awakening",timeUp:"Time's up — picked at random",log:"Draft log",
+  foot:"Tournament-style mock draft · anyone with an online room link can join. A team with an empty coach seat can be played by a seated coach.",
+  sOn:"🔊 Sound",sOff:"🔇 Sound",phMap:"MAP BAN",phMapS:"Map ban phase",phBanP:"STRIKER BAN",phBanS:"Striker ban phase",phPickP:"PICK PHASE",phPickS:"Pick phase",phAwP:"AWAKENING",phAwS:"Starting awakening",vsT:"Match map",go:"Game on!",close:"Close",showVs:"Show matchup again"},
+ ja:{title:"OMEGA SUMMIT 模擬ドラフト",back:"← 編成ツールへ",setupT:"ドラフト設定",modeL:"モード",solo:"ひとりで練習",online:"オンラインルーム",mkRoom:"ルームを作成",or:"またはコードで参加",joinBtn:"参加",
+  mapA:"先にマップBANするチーム",autoL:"自動にするチーム",none:"なし",awL:"開始覚醒",awAll:"34個から自由に選択",awTwo:"ランダム候補2個（ゲームと同じ）",timer:"ターンタイマー",off:"オフ",pool:"マッププール（チェックしたマップからBAN）",start:"ドラフト開始",
+  ruleNote:"順番：マップBAN A1 → B2 → A2 → B1（1つ残るまで）→ キャラBAN ブルー1 → レッド1 → ピック ブルー1 → レッド2 → ブルー2 → レッド1 → 開始覚醒（両チーム同時、両方決まると公開）。BAN・ピックされたキャラは両チームとも選べず、ミラーなし。",
+  blue:"ブルー",red:"レッド",roomL:"ルームコード",copy:"リンクをコピー",copied:"コピー済み",leave:"退出",coachB:"ブルー監督",coachR:"レッド監督",sit:"参加",stand:"席を空ける",empty:"空席",you:"自分",viewers:"{n}人が観戦中",
+  namePrompt:"監督の名前",noRoom:"ルームが見つかりません。",offline:"オンラインルームは使えません（接続設定なし）。",
+  phMapBan:"{t} マップBAN",phBan:"{t} キャラBAN",phPick:"{t} ピック",phAw:"開始覚醒",turnMapBan:"{t}\nマップをBANしてください",turnBan:"{t}\nキャラをBANしてください",turnPick:"{t}\nキャラを選んでください（{n}体）",turnAw:"両チーム\n開始覚醒を選んでください",
+  waitFor:"{t}監督の番です",awDone:"選択完了",awHidden:"相手が選択中…",slotQ:"どの枠に入れますか？",
+  undo:"元に戻す",restart:"最初から",done:"ドラフト終了",map:"試合マップ",bans:"BAN",picks:"ピック",aws:"開始覚醒",player:"Player {n}",
+  banned:"BAN",picked:"{t}ピック",mapBanned:"BAN済み",poolMap:"マップを選択",poolCh:"キャラを選択",poolAw:"開始覚醒を選択",timeUp:"時間切れ — ランダムで選びました",log:"進行ログ",
+  foot:"大会形式の模擬ドラフト・オンラインルームはリンクを知っている人なら誰でも参加できます。監督が空席のチームは、着席している監督が代わりに操作できます。",
+  sOn:"🔊 サウンド",sOff:"🔇 サウンド",phMap:"MAP BAN",phMapS:"マップBANフェーズ",phBanP:"STRIKER BAN",phBanS:"キャラBANフェーズ",phPickP:"PICK PHASE",phPickS:"ピックフェーズ",phAwP:"AWAKENING",phAwS:"開始覚醒の選択",vsT:"試合マップ",go:"試合開始！",close:"閉じる",showVs:"マッチアップをもう一度"}
 };
 let lang="ko";try{lang=localStorage.getItem("os-lang")||(navigator.language||"").slice(0,2);if(!L[lang])lang="ko"}catch(e){}
 const T=(k,v={})=>String(L[lang][k]).replace(/\{(\w)\}/g,(m,x)=>v[x]??"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=id=>document.getElementById(id);
+const AN=id=>{const a=AWM[id];return a?(a[{ko:1,en:2,ja:3}[lang]]||a[2]):""};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const SIDES=["blue","red"];
 
-let cfg={side:"blue",mapA:"we",opp:"manual",timer:0,pool:MAPS.filter(m=>m[2]).map(m=>m[0])};
-try{const c=JSON.parse(localStorage.getItem("os-draft-cfg")||"null");if(c)cfg={...cfg,...c,pool:(c.pool||cfg.pool).filter(k=>MN[k])}}catch(e){}
-let steps=[],hist=[],st=null,pendingWho=null,tick=null,left=0,msg="",fx=null,lastKind=null;
+let cid="";try{cid=localStorage.getItem("os-cid")||"";if(!cid){cid=Math.random().toString(36).slice(2,10);localStorage.setItem("os-cid",cid)}}catch(e){cid=Math.random().toString(36).slice(2,10)}
 let sound=true;try{sound=localStorage.getItem("os-snd")!=="0"}catch(e){}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const DEF={mapA:"blue",auto:"none",awMode:"all",timer:0,pool:MAPS.filter(m=>m[2]).map(m=>m[0])};
+let cfgLocal={...DEF};try{const c=JSON.parse(localStorage.getItem("os-draft-cfg2")||"null");if(c)cfgLocal={...DEF,...c,pool:(c.pool||DEF.pool).filter(k=>MN[k])}}catch(e){}
+let mode="solo",room=null,fdb=null,rref=null,seats={},viewers=0,S=null,offset=0,pendingSlot=null,msg="",lastN=0,lastKind=null,firstSnap=true;
+
+// ---------- rules ----------
+function steps(cfg){
+ const out=[];const A=cfg.mapA,B=A==="blue"?"red":"blue";const n=Math.max(0,(cfg.pool||[]).length-1);
+ const seq=[A,B,B,A,A,B];for(let i=0;i<n&&i<seq.length;i++)out.push({k:"map",side:seq[i]});
+ out.push({k:"ban",side:"blue"},{k:"ban",side:"red"});
+ [["blue",1],["red",2],["blue",2],["red",1]].forEach(([s,c])=>{for(let i=0;i<c;i++)out.push({k:"pick",side:s,n:c})});
+ out.push({k:"aw",side:"both"});return out;
+}
+const now=()=>Date.now()+offset;
+function norm(s){if(!s)return null;s.mapBans=s.mapBans||[];s.bans={blue:[],red:[],...(s.bans||{})};s.bans.blue=s.bans.blue||[];s.bans.red=s.bans.red||[];
+ s.picks={blue:[],red:[],...(s.picks||{})};s.picks.blue=s.picks.blue||[];s.picks.red=s.picks.red||[];s.aw={blue:null,red:null,...(s.aw||{})};s.awOpts=s.awOpts||[];s.log=s.log||[];s.h=s.h||[];s.cfg={...DEF,...(s.cfg||{})};s.cfg.pool=(s.cfg.pool||[]).filter(k=>MN[k]);return s}
+const stepOf=s=>steps(s.cfg)[s.i];
+const used=s=>new Set([...s.bans.blue,...s.bans.red,...s.picks.blue.map(x=>x.c),...s.picks.red.map(x=>x.c)]);
+const mapLeft=s=>s.cfg.pool.filter(k=>!s.mapBans.includes(k));
+function fresh(cfg){const s=norm({cfg:{...cfg},started:true,i:0,n:0});s.deadline=cfg.timer?now()+cfg.timer*1000:0;return s}
+function strip(s){const c={...s};delete c.h;return JSON.stringify(c)}
+function next(s){s.i++;const st=stepOf(s);s.deadline=st&&s.cfg.timer?now()+s.cfg.timer*1000:0;
+ if(st&&st.k==="aw"&&s.cfg.awMode==="two"&&!s.awOpts.length){const pool=AWL.map(a=>a[0]);const a=rnd(pool);let b=rnd(pool);while(b===a)b=rnd(pool);s.awOpts=[a,b]}}
+function apply(s0,a){
+ if(a.t==="start"){const s=fresh(a.cfg);return s}
+ if(a.t==="reset"){return norm({cfg:s0?s0.cfg:{...cfgLocal},started:false,i:0,n:(s0?s0.n:0)+1})}
+ if(a.t==="cfg"){if(s0&&s0.started)return undefined;return norm({...(s0||{}),cfg:a.cfg,started:false,i:0,n:(s0?s0.n:0)})}
+ const s=norm(JSON.parse(JSON.stringify(s0)));if(!s||!s.started)return undefined;
+ if(a.t==="undo"){if(!s.h.length)return undefined;const p=norm(JSON.parse(s.h.pop()));p.h=s.h;p.n=s.n+1;p.last={k:"undo"};p.deadline=p.cfg.timer&&stepOf(p)?now()+p.cfg.timer*1000:0;return p}
+ const st=stepOf(s);if(!st||a.i!==s.i)return undefined;
+ const snap=strip(s);
+ if(a.t==="timeout"){if(!s.deadline||now()<s.deadline-500)return undefined;
+  if(st.k==="aw"){for(const sd of SIDES)if(!s.aw[sd])s.aw[sd]=randAw(s)}
+  else{const v=randChoice(s);if(!v)return undefined;return choose(s,st,st.side,v,null,snap,true)}
+  s.h.push(snap);s.log.push(`${T("phAw")}: ${T("blue")} ${AN(s.aw.blue)} / ${T("red")} ${AN(s.aw.red)}`);s.n++;s.last={k:"aw",side:"both",timeout:true};next(s);return s}
+ if(a.t==="choose")return choose(s,st,a.side,a.v,a.slot,snap,false);
+ return undefined;
+}
+function randAw(s){return s.cfg.awMode==="two"&&s.awOpts.length?rnd(s.awOpts):rnd(AWL.map(x=>x[0]))}
+function randChoice(s){const st=stepOf(s);if(st.k==="map")return rnd(mapLeft(s));const u=used(s);return rnd(CH.map(x=>x[0]).filter(x=>!u.has(x)))}
+function choose(s,st,side,v,slot,snap,timeout){
+ if(st.k!=="aw"&&st.side!==side)return undefined;
+ if(st.k==="map"){if(!mapLeft(s).includes(v))return undefined;s.mapBans.push(v);s.log.push(`${T("phMapBan",{t:T(side)})}: ${MN[v]}`)}
+ else if(st.k==="ban"){if(!NAME[v]||used(s).has(v))return undefined;s.bans[side].push(v);s.log.push(`${T("phBan",{t:T(side)})}: ${NAME[v]}`)}
+ else if(st.k==="pick"){if(!NAME[v]||used(s).has(v))return undefined;const taken=s.picks[side].map(x=>x.s);let sl=Number.isInteger(slot)&&!taken.includes(slot)?slot:[0,1,2].find(x=>!taken.includes(x));s.picks[side].push({c:v,s:sl});s.log.push(`${T("phPick",{t:T(side)})}: ${NAME[v]} → ${T("player",{n:sl+1})}`)}
+ else if(st.k==="aw"){if(!SIDES.includes(side)||s.aw[side]||!AWM[v])return undefined;if(s.cfg.awMode==="two"&&!s.awOpts.includes(v))return undefined;s.aw[side]=v;
+  if(!(s.aw.blue&&s.aw.red)){s.n++;s.last={k:"awlock",side};return s}
+  s.h.push(snap);s.log.push(`${T("phAw")}: ${T("blue")} ${AN(s.aw.blue)} / ${T("red")} ${AN(s.aw.red)}`);s.n++;s.last={k:"aw",side:"both"};next(s);return s}
+ s.h.push(snap);if(s.h.length>40)s.h.shift();s.n++;s.last={k:st.k,side,v,timeout};next(s);return s;
+}
+
+// ---------- sound / fx ----------
 let ac=null;
 function tone(f,d=.12,type="sine",vol=.12,slide=0,delay=0){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const SFX={
- pick:()=>{tone(660,.12,"triangle",.14);tone(990,.22,"triangle",.12,0,.08)},
- ban:()=>{tone(180,.28,"sawtooth",.13,-120);tone(90,.3,"square",.08,0,.02)},
- map:()=>{tone(320,.18,"square",.09,-160)},
- phase:()=>{tone(200,.5,"sawtooth",.07,600)},
- tick:()=>tone(1200,.05,"square",.05),
- reveal:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.35,"triangle",.11,0,i*.11))},
- vs:()=>{tone(110,.6,"sawtooth",.1,220);[392,523,659].forEach((f,i)=>tone(f,.5,"triangle",.1,0,.45+i*.09))}
-};
-function phaseBanner(kind){if(reduce)return;const side=cur()?cur().side:"blue";
- const [t,sub]=kind==="map"?[T("phMap"),T("phMapS")]:kind==="ban"?[T("phBanP"),T("phBanS")]:[T("phPickP"),T("phPickS")];
- const el=$("phase");el.className="phase";el.style.setProperty("--tc",kind==="map"?"#7c3aed":kind==="ban"?"#e11d48":`var(--${side})`);
+const SFX={pick:()=>{tone(660,.12,"triangle",.14);tone(990,.22,"triangle",.12,0,.08)},ban:()=>{tone(180,.28,"sawtooth",.13,-120);tone(90,.3,"square",.08,0,.02)},map:()=>tone(320,.18,"square",.09,-160),
+ phase:()=>tone(200,.5,"sawtooth",.07,600),tick:()=>tone(1200,.05,"square",.05),lock:()=>tone(880,.1,"triangle",.1),reveal:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,"triangle",.11,0,i*.11)),vs:()=>{tone(110,.6,"sawtooth",.1,220);[392,523,659].forEach((f,i)=>tone(f,.5,"triangle",.1,0,.45+i*.09))}};
+function phaseBanner(kind){if(reduce||!S)return;const st=stepOf(S);const side=st?st.side:"blue";
+ const [t,sub]=kind==="map"?[T("phMap"),T("phMapS")]:kind==="ban"?[T("phBanP"),T("phBanS")]:kind==="aw"?[T("phAwP"),T("phAwS")]:[T("phPickP"),T("phPickS")];
+ const el=$("phase");el.className="phase";el.style.setProperty("--tc",kind==="map"||kind==="aw"?"#7c3aed":kind==="ban"?"#e11d48":`var(--${side})`);
  el.innerHTML=`<div>${esc(t)}<small>${esc(sub)}</small></div>`;SFX.phase();clearTimeout(el._t);el._t=setTimeout(()=>el.innerHTML="",1350)}
+const coachName=sd=>seats[sd]&&seats[sd].name?seats[sd].name:"";
+const label=sd=>coachName(sd)?`${T(sd)} · ${coachName(sd)}`:T(sd);
 function showVs(){
- const ml=mapLeft()[0];const v=$("vs");
- const side=s=>[0,1,2].map(i=>{const p=st.picks[s][i];if(!p)return "";const pl=p.w?P.find(x=>x.id===p.w):null;return `<div class="card" style="--tc:var(--${s})"><img src="${IMG(p.c)}" alt=""><div><b>${esc(NAME[p.c])}</b><small>${pl?esc(pl.who+" · "+T(pl.role)):""}</small></div></div>`}).join("");
+ const ml=mapLeft(S)[0];const v=$("vs");
+ const side=sd=>[0,1,2].map(i=>{const p=S.picks[sd].find(x=>x.s===i);if(!p)return "";return `<div class="card" style="--tc:var(--${sd})"><img src="${IMG(p.c)}" alt=""><div><b>${esc(NAME[p.c])}</b><small>${esc(T("player",{n:i+1}))}</small></div></div>`}).join("")
+  +(S.aw[sd]?`<div class="card" style="--tc:#7c3aed"><img src="${AIMG(S.aw[sd])}" alt="" style="object-fit:contain"><div><b>${esc(AN(S.aw[sd]))}</b><small>${esc(T("aws"))}</small></div></div>`:"");
  v.innerHTML=`<div class="bg" style="background-image:url('${ml?MIMG(ml):""}')"></div><h2>${esc(T("vsT"))} · ${esc(ml?MN[ml]:"")}</h2>
  <div class="mid2"><div class="side b"><div class="tl" style="color:var(--blue)">${esc(label("blue"))}</div>${side("blue")}</div><div class="vsT">VS</div><div class="side r"><div class="tl" style="color:var(--red)">${esc(label("red"))}</div>${side("red")}</div></div>
  <div class="bot"><b>${esc(T("go"))}</b><button data-act="closevs">${esc(T("close"))}</button></div>`;
- v.hidden=false;SFX.vs();}
+ v.hidden=false;SFX.vs()}
 
-const sideOfTeam=w=>w==="we"?cfg.side:(cfg.side==="blue"?"red":"blue");
-const teamOfSide=s=>s===cfg.side?"we":"them";
-const label=s=>`${T(s)} (${T(teamOfSide(s))})`;
-function build(){
- steps=[];const n=cfg.pool.length-1;const A=cfg.mapA,B=A==="we"?"them":"we";
- const seq=[A,B,B,A,A,B];for(let i=0;i<n&&i<seq.length;i++)steps.push({k:"map",side:sideOfTeam(seq[i]),ab:seq[i]===A?"A":"B"});
- steps.push({k:"ban",side:"blue"},{k:"ban",side:"red"});
- [["blue",1],["red",2],["blue",2],["red",1]].forEach(([s,c])=>{for(let i=0;i<c;i++)steps.push({k:"pick",side:s,n:c})});
+// ---------- permissions ----------
+const mySeat=()=>SIDES.find(sd=>seats[sd]&&seats[sd].cid===cid)||null;
+function canAct(sd){
+ if(!S)return false;
+ if(mode==="solo")return S.cfg.auto!==sd;
+ const occ=SIDES.filter(x=>seats[x]);
+ if(seats[sd])return seats[sd].cid===cid;
+ return occ.length?!!mySeat():true;
 }
-const fresh=()=>({i:0,mapBans:[],bans:{blue:[],red:[]},picks:{blue:[],red:[]},log:[]});
-const cur=()=>steps[st.i];
-const used=()=>new Set([...st.bans.blue,...st.bans.red,...st.picks.blue.map(x=>x.c),...st.picks.red.map(x=>x.c)]);
-const mapLeft=()=>cfg.pool.filter(k=>!st.mapBans.includes(k));
-const isAuto=s=>cfg.opp==="auto"&&teamOfSide(s)==="them";
 
+// ---------- dispatch ----------
+async function send(a){
+ if(mode==="solo"){const n=apply(S,a);if(n!==undefined){S=n;if(a.t==="cfg"){}onState(true)}return}
+ if(!rref)return;
+ try{await rref.child("s").transaction(cur=>{const n=apply(cur?norm(cur):null,a);return n===undefined?undefined:n},null,false)}catch(e){}
+}
+
+// ---------- render ----------
 function texts(){
  document.documentElement.lang=lang;document.title=T("title");
  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
  $("lang").innerHTML=[["ko","한국어"],["en","English"],["ja","日本語"]].map(([k,l])=>`<button data-l="${k}" aria-pressed="${lang===k}">${l}</button>`).join("");
+ $("snd").textContent=sound?T("sOn"):T("sOff");$("snd").setAttribute("aria-pressed",String(sound));
+}
+function cfgNow(){return S&&S.cfg?S.cfg:cfgLocal}
+function setupView(){
+ const cfg=cfgNow();
+ $("modeSeg").innerHTML=[["solo",T("solo")],["online",T("online")]].map(([v,l])=>`<button data-mode="${v}" aria-pressed="${mode===v}">${esc(l)}</button>`).join("");
+ $("modeSeg").parentElement.hidden=!!room;
+ $("joinRow").hidden=!(mode==="online"&&!room);
+ const showCfg=mode==="solo"||!!room;$("cfgBox").hidden=!showCfg;$("start").hidden=!showCfg;
  const seg=(id,key,opts)=>$(id).innerHTML=opts.map(([v,l])=>`<button data-cfg="${key}" data-v="${v}" aria-pressed="${String(cfg[key])===String(v)}">${esc(l)}</button>`).join("");
- seg("sideSeg","side",[["blue",T("blue")],["red",T("red")]]);
- seg("mapASeg","mapA",[["we",T("first")],["them",T("second")]]);
- seg("oppSeg","opp",[["manual",T("manual")],["auto",T("auto")]]);
+ seg("mapASeg","mapA",[["blue",T("blue")],["red",T("red")]]);
+ seg("autoSeg","auto",[["none",T("none")],["blue",T("blue")],["red",T("red")]]);$("autoRow").hidden=mode!=="solo";
+ seg("awSeg","awMode",[["all",T("awAll")],["two",T("awTwo")]]);
  seg("timerSeg","timer",[[0,T("off")],[30,"30s"],[60,"60s"]]);
  $("mapchk").innerHTML=MAPS.map(([k,n])=>`<label><input type="checkbox" data-pool="${k}" ${cfg.pool.includes(k)?"checked":""}><img src="${MIMG(k)}" alt="">${esc(n)}</label>`).join("");
  $("start").disabled=cfg.pool.length<2;
- $("snd").textContent=sound?T("sOn"):T("sOff");$("snd").setAttribute("aria-pressed",String(sound));
 }
-function team(side){
- const s=cfg.side===side,c=cur();const isNow=c&&c.side===side;
- const slots=[0,1,2].map(i=>{const p=st.picks[side][i];const nowSlot=isNow&&c.k==="pick"&&i===st.picks[side].length;
-  const pl=p&&p.w?P.find(x=>x.id===p.w):null;
-  const ent=fx&&fx.k==="pick"&&fx.side===side&&p&&p.c===fx.v;
-  return `<div class="pk${nowSlot?" now":""}${ent?" enter":""}" style="--tc:var(--${side})"><div class="im" style="${p?`background-image:url('${IMG(p.c)}')`:""}"></div><div><b>${p?esc(NAME[p.c]):"—"}</b><small>${pl?`<span style="color:${pl.c};font-weight:700">${pl.who}</span> · ${T(pl.role)}`:esc(T("slot",{n:i+1}))}</small></div></div>`}).join("");
- const bans=`<div class="bans">${[0].map(i=>{const b=st.bans[side][i];return b?`<div class="ban${fx&&fx.k==="ban"&&fx.v===b?" enter":""}" style="background-image:url('${IMG(b)}')" title="${esc(NAME[b])}"></div>`:`<div class="ban empty"></div>`}).join("")}${st.mapBans.map((m,i)=>steps[i]&&steps[i].side===side?`<span class="mapban${fx&&fx.k==="map"&&fx.v===m?" enter":""}" style="font-size:12px;color:var(--mute);align-self:center;display:inline-block">✕ ${esc(MN[m])}</span>`:"").join("")}</div>`;
- return `<h3>${esc(T(side))}<small>${esc(T(teamOfSide(side)))}</small></h3><div style="font-size:12px;color:var(--mute)">${esc(T("bans"))}</div>${bans}<div style="font-size:12px;color:var(--mute)">${esc(T("picks"))}</div>${slots}`;
+function roomView(){
+ const el=$("room");if(!room){el.hidden=true;return}el.hidden=false;
+ const me=mySeat();
+ const seat=sd=>{const o=seats[sd];const lab=sd==="blue"?T("coachB"):T("coachR");
+  return `<div class="seat" style="--tc:var(--${sd})"><b>${esc(lab)}</b><span>${o?esc(o.name||"?")+(o.cid===cid?` (${esc(T("you"))})`:""):esc(T("empty"))}</span>${o&&o.cid===cid?`<button class="ghost" data-stand="${sd}">${esc(T("stand"))}</button>`:!o&&!me?`<button data-sit="${sd}">${esc(T("sit"))}</button>`:""}</div>`};
+ el.innerHTML=`<div><div class="lab">${esc(T("roomL"))}</div><div class="code">${esc(room)}</div></div><button class="btn" id="copyLink">${esc(T("copy"))}</button><button class="btn" id="leave">${esc(T("leave"))}</button><span class="views">${esc(T("viewers",{n:viewers}))}</span><div class="seats">${seat("blue")}${seat("red")}</div>`;
 }
+function teamHtml(sd){
+ const st=S&&stepOf(S);const isNow=st&&st.side===sd;const f=S.last&&S.n===lastFx?S.last:null;
+ const slots=[0,1,2].map(i=>{const p=S.picks[sd].find(x=>x.s===i);const nowSlot=isNow&&st.k==="pick"&&canAct(sd)&&pendingSlot===i;const ent=f&&f.k==="pick"&&f.side===sd&&p&&p.c===f.v;
+  return `<div class="pk${nowSlot?" now":""}${ent?" enter":""}" style="--tc:var(--${sd})"><div class="im" style="${p?`background-image:url('${IMG(p.c)}')`:""}"></div><div><b>${p?esc(NAME[p.c]):"—"}</b><small>${esc(T("player",{n:i+1}))}</small></div></div>`}).join("");
+ const b=S.bans[sd][0];
+ const mb=S.mapBans.map((m,i)=>steps(S.cfg)[i]&&steps(S.cfg)[i].side===sd?`<span class="mapban${f&&f.k==="map"&&f.v===m?" enter":""}" style="font-size:12px;color:var(--mute);display:inline-block">✕ ${esc(MN[m])}</span>`:"").join("");
+ const bans=`<div class="bans">${b?`<div class="ban${f&&f.k==="ban"&&f.v===b?" enter":""}" style="background-image:url('${IMG(b)}')" title="${esc(NAME[b])}"></div>`:`<div class="ban empty"></div>`}${mb}</div>`;
+ const both=S.aw.blue&&S.aw.red;const mine=canAct(sd)&&mode!=="solo"?true:mode==="solo";
+ const a=S.aw[sd];const showA=a&&(both||mine||!S.started);
+ const awk=`<div class="awk">${showA?`<img src="${AIMG(a)}" alt=""><span>${esc(AN(a))}</span>`:a?`<span class="q">✓</span><span>${esc(T("awDone"))}</span>`:`<span class="q">?</span><span style="color:var(--mute)">—</span>`}</div>`;
+ return `<h3>${esc(T(sd))}<small>${esc(coachName(sd))}</small></h3><div class="sub">${esc(T("bans"))}</div>${bans}<div class="sub">${esc(T("picks"))}</div>${slots}<div class="sub">${esc(T("aws"))}</div>${awk}`;
+}
+let lastFx=-1;
 function render(){
- if(!st){$("setup").style.display="";$("board").classList.remove("on");$("poolSec").style.display="none";$("sum").classList.remove("on");return}
- $("setup").style.display="none";$("board").classList.add("on");
- const c=cur();
- $("prog").innerHTML=steps.map((s,i)=>{const t=T(s.side);const lab=s.k==="map"?T("phMapBan",{t}):s.k==="ban"?T("phBan",{t}):T("phPick",{t});return `<span class="${s.side==="blue"?"b":"r"}${i<st.i?" done":""}${i===st.i?" now":""}" style="--tc:var(--${s.side})">${i+1}. ${esc(lab)}</span>`}).join("");
- $("tBlue").innerHTML=team("blue");$("tRed").innerHTML=team("red");
- ["blue","red"].forEach(sd=>{const el=$(sd==="blue"?"tBlue":"tRed");el.classList.toggle("turnOn",!!(c&&c.side===sd));el.style.setProperty("--tc",`var(--${sd})`)});
- const ml=mapLeft();
+ texts();roomView();setupView();
+ const started=S&&S.started;
+ $("setup").style.display=started?"none":"";
+ $("board").classList.toggle("on",!!started);
+ if(!started){$("poolSec").style.display="none";$("sum").classList.remove("on");return}
+ const all=steps(S.cfg),st=all[S.i];
+ $("prog").innerHTML=all.map((s,i)=>{const t=s.side==="both"?"":T(s.side);const lab=s.k==="map"?T("phMapBan",{t}):s.k==="ban"?T("phBan",{t}):s.k==="pick"?T("phPick",{t}):T("phAw");const cls=s.side==="blue"?"b":s.side==="red"?"r":"a";return `<span class="${cls}${i<S.i?" done":""}${i===S.i?" now":""}" style="--tc:${s.side==="both"?"#7c3aed":`var(--${s.side})`}">${i+1}. ${esc(lab)}</span>`}).join("");
+ $("tBlue").innerHTML=teamHtml("blue");$("tRed").innerHTML=teamHtml("red");
+ SIDES.forEach(sd=>{const el=$(sd==="blue"?"tBlue":"tRed");el.classList.toggle("turnOn",!!(st&&(st.side===sd||(st.k==="aw"&&!S.aw[sd]))));el.style.setProperty("--tc",`var(--${sd})`)});
+ const ml=mapLeft(S);const f=S.last&&S.n===lastFx?S.last:null;
  let mid="";
- if(c){
-  const t=label(c.side);const txt=c.k==="map"?T("turnMapBan",{t}):c.k==="ban"?T("turnBan",{t}):T("turnPick",{t,n:c.n});
-  mid+=`<div class="turn" style="--tc:var(--${c.side})">${esc(txt).replace("\n","<br>")}</div>`;
-  if(cfg.timer)mid+=`<div class="clock" id="clock">${left}</div>`;
-  if(c.k==="pick"&&teamOfSide(c.side)==="we"){
-   const taken=st.picks[c.side].map(x=>x.w);
-   mid+=`<div style="font-size:13px;color:var(--mute)">${esc(T("assign"))}</div><div class="who">${P.map(p=>`<button data-who="${p.id}" style="--c:${p.c}" aria-pressed="${pendingWho===p.id}" ${taken.includes(p.id)?"disabled":""}>${p.who}</button>`).join("")}</div>`;
-  }
+ if(st){
+  const t=st.side==="both"?"":label(st.side);
+  const txt=st.k==="map"?T("turnMapBan",{t}):st.k==="ban"?T("turnBan",{t}):st.k==="pick"?T("turnPick",{t,n:st.n}):T("turnAw");
+  mid+=`<div class="turn" style="--tc:${st.side==="both"?"#7c3aed":`var(--${st.side})`}">${esc(txt).replace("\n","<br>")}</div>`;
+  if(S.deadline)mid+=`<div class="clock" id="clock">${Math.max(0,Math.ceil((S.deadline-now())/1000))}</div>`;
+  if(st.k!=="aw"&&!canAct(st.side))mid+=`<div class="wait">${esc(T("waitFor",{t:T(st.side)}))}</div>`;
+  if(st.k==="pick"&&canAct(st.side)){const taken=S.picks[st.side].map(x=>x.s);if(pendingSlot===null||taken.includes(pendingSlot))pendingSlot=[0,1,2].find(x=>!taken.includes(x));
+   mid+=`<div class="wait">${esc(T("slotQ"))}</div><div class="slotpick" style="--tc:var(--${st.side})">${[0,1,2].map(i=>`<button data-slot="${i}" aria-pressed="${pendingSlot===i}" ${taken.includes(i)?"disabled":""}>${esc(T("player",{n:i+1}))}</button>`).join("")}</div>`}
  }else mid+=`<div class="turn" style="--tc:var(--ink)">${esc(T("done"))}</div>`;
- if(ml.length===1)mid+=`<div style="font-size:12px;color:var(--mute)">${esc(T("map"))}</div><div class="mapres${fx&&fx.reveal?" reveal":""}"><img src="${MIMG(ml[0])}" alt=""><b>${esc(MN[ml[0]])}</b></div>`;
- if(msg)mid+=`<div style="font-size:13px;color:var(--mute)">${esc(msg)}</div>`;
- mid+=`<div class="ctl"><button data-act="undo" ${hist.length?"":"disabled"}>${esc(T("undo"))}</button><button data-act="restart">${esc(T("restart"))}</button>${!c?`<button data-act="vs">${esc(T("showVs"))}</button><button class="pri" data-act="builder">${esc(T("toBuilder"))}</button>`:""}</div>`;
+ if(ml.length===1)mid+=`<div class="sub">${esc(T("map"))}</div><div class="mapres${f&&f.k==="map"?" reveal":""}"><img src="${MIMG(ml[0])}" alt=""><b>${esc(MN[ml[0]])}</b></div>`;
+ if(msg)mid+=`<div class="wait">${esc(msg)}</div>`;
+ const ctrl=mode==="solo"||mySeat()||!SIDES.some(x=>seats[x]);
+ mid+=`<div class="ctl">${ctrl?`<button class="btn" data-act="undo" ${S.h.length?"":"disabled"}>${esc(T("undo"))}</button><button class="btn" data-act="restart">${esc(T("restart"))}</button>`:""}${!st?`<button class="btn pri" data-act="vs">${esc(T("showVs"))}</button>`:""}</div>`;
  $("mid").innerHTML=mid;
- // pool
  const sec=$("poolSec");
- if(!c){sec.style.display="none";summary();return}
+ if(!st){sec.style.display="none";const s=$("sum");s.classList.add("on");s.innerHTML=`<h2>${esc(T("log"))}</h2><ol>${S.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;return}
  sec.style.display="";$("sum").classList.remove("on");
- sec.style.setProperty("--tc",`var(--${c.side})`);
- if(c.k==="map"){
-  $("poolT").textContent=T("poolMap");$("legend").innerHTML="";
-  $("poolG").innerHTML=`<div class="mgrid">${cfg.pool.map(k=>{const b=st.mapBans.includes(k);return `<button class="mp" data-map="${k}" ${b?"disabled":""}><img src="${MIMG(k)}" alt=""><b>${esc(MN[k])}</b>${b?`<span class="st">${esc(T("mapBanned"))}</span>`:""}</button>`}).join("")}</div>`;
- }else{
-  $("poolT").textContent=T("poolCh");
-  $("legend").innerHTML=`<span>${esc(T("legTop"))}</span>`+P.map(p=>`<span><i style="background:${p.c}"></i>${p.who}</span>`).join("");
-  const u=used();
-  const stOf=id=>{if(st.bans.blue.includes(id)||st.bans.red.includes(id))return T("banned");for(const s of["blue","red"])if(st.picks[s].some(x=>x.c===id))return T("picked",{t:T(s)});return ""};
-  $("poolG").innerHTML=`<div class="grid">${CH.map(([id])=>{const dis=u.has(id);return `<button class="ch" data-ch="${id}" ${dis?"disabled":""}><img src="${IMG(id)}" alt=""><span class="nm">${esc(NAME[id])}</span><span class="dots">${P.filter(p=>tierOf(p,id)===0).map(p=>`<i style="--d:${p.c}" title="${p.who}"></i>`).join("")}</span>${dis?`<span class="st">${esc(stOf(id))}</span>`:""}</button>`}).join("")}</div>`;
+ let actSide=st.side;if(st.k==="aw"){actSide=SIDES.find(sd=>canAct(sd)&&!S.aw[sd])||null}
+ const can=st.k==="aw"?!!actSide:canAct(st.side);
+ sec.style.setProperty("--tc",`var(--${actSide&&actSide!=="both"?actSide:"blue"})`);
+ sec.classList.toggle("locked",!can);
+ $("poolN").textContent=st.k==="aw"&&actSide&&mode==="solo"?label(actSide):"";
+ if(st.k==="map"){$("poolT").textContent=T("poolMap");
+  $("poolG").innerHTML=`<div class="mgrid">${S.cfg.pool.map(k=>{const b=S.mapBans.includes(k);return `<button class="mp" data-map="${k}" ${b?"disabled":""}><img src="${MIMG(k)}" alt=""><b>${esc(MN[k])}</b>${b?`<span class="st">${esc(T("mapBanned"))}</span>`:""}</button>`}).join("")}</div>`}
+ else if(st.k==="aw"){$("poolT").textContent=T("poolAw");
+  const list=(S.cfg.awMode==="two"&&S.awOpts.length?S.awOpts:AWL.map(a=>a[0]).sort((a,b)=>AN(a).localeCompare(AN(b),lang)));
+  $("poolG").innerHTML=actSide?`<div class="awg">${list.map(k=>`<button class="aw" data-aw="${k}" data-side="${actSide}"><img src="${AIMG(k)}" alt="" loading="lazy"><span>${esc(AN(k))}</span></button>`).join("")}</div>`:`<p class="wait">${esc(T("awHidden"))}</p>`}
+ else{$("poolT").textContent=T("poolCh");const u=used(S);
+  const stOf=id=>{if(S.bans.blue.includes(id)||S.bans.red.includes(id))return T("banned");for(const sd of SIDES)if(S.picks[sd].some(x=>x.c===id))return T("picked",{t:T(sd)});return ""};
+  $("poolG").innerHTML=`<div class="grid">${CH.map(([id])=>{const dis=u.has(id);return `<button class="ch" data-ch="${id}" ${dis?"disabled":""}><img src="${IMG(id)}" alt=""><span class="nm">${esc(NAME[id])}</span>${dis?`<span class="st">${esc(stOf(id))}</span>`:""}</button>`}).join("")}</div>`}
+}
+
+// ---------- state changes ----------
+function onState(local){
+ if(S){
+  const st=stepOf(S);const k=S.started?(st?st.k:"done"):null;
+  if(S.n!==lastN&&!firstSnap&&S.last){
+   const f=S.last;lastFx=S.n;
+   if(f.k==="map")SFX.map();else if(f.k==="ban")SFX.ban();else if(f.k==="pick")SFX.pick();else if(f.k==="awlock")SFX.lock();
+   if(f.k==="map"&&mapLeft(S).length===1)setTimeout(()=>SFX.reveal(),250);
+   msg=f.timeout?T("timeUp"):"";
+  }
+  if(firstSnap){lastFx=-1}
+  if(k!==lastKind){
+   if(k==="done"&&!firstSnap&&S.last&&S.last.k!=="undo")setTimeout(showVs,reduce?0:700);
+   else if(k&&k!=="done"&&!firstSnap)setTimeout(()=>phaseBanner(k),S.last&&S.last.k==="map"?900:150);
+   if(k!=="done")$("vs").hidden=true;
+   lastKind=k;
+  }
+  lastN=S.n;
  }
+ firstSnap=false;render();
+ if(mode==="solo"&&S&&S.started)autoTurn();
 }
-function summary(){
- const ml=mapLeft();const s=$("sum");s.classList.add("on");
- s.innerHTML=`<h2>${esc(T("log"))}</h2><ol>${st.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+function autoTurn(){const st=stepOf(S);if(!st)return;const a=S.cfg.auto;if(a==="none")return;
+ if(st.k==="aw"){if(!S.aw[a])setTimeout(()=>{if(S&&stepOf(S)&&stepOf(S).k==="aw"&&!S.aw[a])send({t:"choose",i:S.i,side:a,v:randAw(S)})},500);return}
+ if(st.side===a){const i=S.i;setTimeout(()=>{if(S&&S.i===i)send({t:"choose",i,side:a,v:randChoice(S)})},600)}}
+setInterval(()=>{if(!S||!S.started||!S.deadline)return;const left=Math.ceil((S.deadline-now())/1000);const el=$("clock");
+ if(el){el.textContent=Math.max(0,left);el.classList.toggle("warn",left<=5)}
+ if(left<=5&&left>0&&el&&el._l!==left){el._l=left;SFX.tick()}
+ if(left<=0){const st=stepOf(S);if(!st)return;const mine=st.k==="aw"?SIDES.some(canAct):canAct(st.side);const late=now()-S.deadline>2500;if(mine||late)send({t:"timeout",i:S.i})}},250);
+
+// ---------- online ----------
+const cfgOK=()=>!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.databaseURL);
+async function fb(){
+ if(fdb)return fdb;if(!cfgOK())throw new Error("nocfg");
+ const load=src=>new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=no;document.head.append(el)});
+ await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js");
+ const app=firebase.apps.length?firebase.app():firebase.initializeApp(window.FIREBASE_CONFIG);fdb=app.database();
+ fdb.ref(".info/serverTimeOffset").on("value",s=>offset=s.val()||0);return fdb;
 }
-function snapshot(){hist.push(JSON.stringify(st));}
-function advance(){st.i++;pendingWho=null;msg="";startClock();
- const nk=cur()?cur().k:"done";const ml=mapLeft();
- if(fx&&fx.k==="map"&&ml.length===1){fx.reveal=true;setTimeout(()=>SFX.reveal(),250)}
- render();
- if(nk!==lastKind){if(nk==="done"){setTimeout(showVs,reduce?0:700)}else setTimeout(()=>phaseBanner(nk),fx&&fx.reveal?900:150);lastKind=nk}
- fx=null;if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
-function act(choice,silent){
- const c=cur();if(!c)return;
- snapshot();
- const t=T(c.side);
- fx={k:c.k,side:c.side,v:choice};
- if(c.k==="map"){st.mapBans.push(choice);st.log.push(`${T("phMapBan",{t})}: ${MN[choice]}`);SFX.map()}
- else if(c.k==="ban"){st.bans[c.side].push(choice);st.log.push(`${T("phBan",{t})}: ${NAME[choice]}`);SFX.ban()}
- else{
-  let w=null;
-  if(teamOfSide(c.side)==="we"){const taken=st.picks[c.side].map(x=>x.w);w=pendingWho&&!taken.includes(pendingWho)?pendingWho:bestWho(choice,taken)}
-  st.picks[c.side].push({c:choice,w});
-  const pl=w?P.find(x=>x.id===w):null;st.log.push(`${T("phPick",{t})}: ${NAME[choice]}${pl?` → ${pl.who}`:""}`);SFX.pick();
- }
- advance();
+const code=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join("")};
+async function enter(c,create){
+ try{await fb()}catch(e){alertMsg(T("offline"));return}
+ const ref=fdb.ref("drafts/"+c);
+ if(create){await ref.child("s").set(norm({cfg:{...cfgLocal},started:false,i:0,n:0}))}
+ else{const s=await ref.child("s").once("value");if(!s.exists()){alertMsg(T("noRoom"));return}}
+ room=c;rref=ref;mode="online";firstSnap=true;lastKind=null;
+ const u=new URL(location.href);u.searchParams.set("room",c);history.replaceState(null,"",u);
+ const vref=ref.child("v/"+cid);vref.set(true);vref.onDisconnect().remove();
+ ref.child("v").on("value",s=>{viewers=s.numChildren();roomView()});
+ ref.child("seats").on("value",s=>{seats=s.val()||{};render()});
+ ref.child("s").on("value",s=>{S=s.val()?norm(s.val()):null;onState(false)});
 }
-function bestWho(ch,taken){
- const free=P.filter(p=>!taken.includes(p.id));
- free.sort((a,b)=>tierOf(a,ch)-tierOf(b,ch));
- return free[0]?free[0].id:null;
+function alertMsg(t){const n=$("setup").querySelector(".note.err")||Object.assign(document.createElement("p"),{className:"note err"});n.style.color="#e11d48";n.textContent=t;$("setup").append(n)}
+async function sit(sd){
+ let name="";try{name=localStorage.getItem("os-coach")||""}catch(e){}
+ name=(window.prompt(T("namePrompt"),name)||"").trim().slice(0,20);if(!name)return;try{localStorage.setItem("os-coach",name)}catch(e){}
+ const r=rref.child("seats/"+sd);
+ await r.transaction(cur=>cur&&cur.cid!==cid?undefined:{cid,name,at:Date.now()});
+ r.onDisconnect().remove();
 }
-function randomChoice(){
- const c=cur();if(c.k==="map"){const l=mapLeft();return l[Math.floor(Math.random()*l.length)]}
- const u=used();const l=CH.map(x=>x[0]).filter(x=>!u.has(x));return l[Math.floor(Math.random()*l.length)];
-}
-function autoMove(){if(cur()&&isAuto(cur().side))act(randomChoice())}
-function startClock(){
- clearInterval(tick);if(!cfg.timer||!cur())return;left=cfg.timer;
- tick=setInterval(()=>{left--;const el=$("clock");if(el){el.textContent=left;el.classList.toggle("warn",left<=5)}if(left<=5&&left>0)SFX.tick();if(left<=0){clearInterval(tick);act(randomChoice());msg=T("timeUp");render()}},1000);
-}
-function begin(){build();st=fresh();hist=[];pendingWho=null;msg="";fx=null;lastKind=cur().k;startClock();render();window.scrollTo({top:0});phaseBanner(lastKind);if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
-function toBuilder(){
- const ml=mapLeft();const we=cfg.side;const pk=st.picks[we];
- const g=id=>(pk.find(x=>x.w===id)||{}).c||"";
- const k=ml[0];if(!k)return;
- location.href="./#b="+k+":"+[g("dev"),g("zun"),g("nis")].join(",");
-}
+function leave(){if(rref){const me=mySeat();if(me)rref.child("seats/"+me).remove();rref.child("v/"+cid).remove();rref.off()}
+ room=null;rref=null;seats={};S=null;mode="online";const u=new URL(location.href);u.searchParams.delete("room");history.replaceState(null,"",u);render()}
+
+// ---------- events ----------
 document.addEventListener("click",e=>{
- if(e.target.id==="snd"){sound=!sound;try{localStorage.setItem("os-snd",sound?"1":"0")}catch(er){}texts();if(sound)SFX.pick();return}
- const lg=e.target.closest("[data-l]");if(lg){lang=lg.dataset.l;try{localStorage.setItem("os-lang",lang)}catch(er){}texts();render();return}
- const cf=e.target.closest("[data-cfg]");if(cf){const k=cf.dataset.cfg;let v=cf.dataset.v;if(k==="timer")v=+v;cfg[k]=v;try{localStorage.setItem("os-draft-cfg",JSON.stringify(cfg))}catch(er){}texts();return}
- if(e.target.id==="start"){begin();return}
- const a=e.target.closest("[data-act]");if(a){const k=a.dataset.act;
-  if(k==="undo"&&hist.length){clearInterval(tick);st=JSON.parse(hist.pop());while(hist.length&&cur()&&isAuto(cur().side)){st=JSON.parse(hist.pop())}pendingWho=null;msg="";fx=null;$("vs").hidden=true;lastKind=cur()?cur().k:"done";startClock();render()}
-  if(k==="restart"){clearInterval(tick);$("vs").hidden=true;st=null;render();texts()}
-  if(k==="builder")toBuilder();
-  if(k==="vs")showVs();
-  if(k==="closevs")$("vs").hidden=true;return}
- const w=e.target.closest("[data-who]");if(w&&!w.disabled){pendingWho=pendingWho===w.dataset.who?null:w.dataset.who;render();return}
- const c=cur();if(!c||isAuto(c.side))return;
- const m=e.target.closest("[data-map]");if(m&&!m.disabled&&c.k==="map"){act(m.dataset.map);return}
- const ch=e.target.closest("[data-ch]");if(ch&&!ch.disabled&&c.k!=="map"){act(ch.dataset.ch);return}
+ const tg=e.target;
+ if(tg.id==="snd"){sound=!sound;try{localStorage.setItem("os-snd",sound?"1":"0")}catch(er){}texts();if(sound)SFX.lock();return}
+ const lg=tg.closest("[data-l]");if(lg){lang=lg.dataset.l;try{localStorage.setItem("os-lang",lang)}catch(er){}render();return}
+ const md=tg.closest("[data-mode]");if(md){mode=md.dataset.mode;if(mode==="solo"){S=null}render();return}
+ if(tg.id==="mkRoom"){enter(code(),true);return}
+ if(tg.id==="joinBtn"){const c=$("joinCode").value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))enter(c,false);return}
+ if(tg.id==="copyLink"){const u=location.origin+location.pathname+"?room="+room;navigator.clipboard.writeText(u).then(()=>{tg.textContent=T("copied")},()=>window.prompt(T("copy"),u));return}
+ if(tg.id==="leave"){leave();return}
+ const si=tg.closest("[data-sit]");if(si){sit(si.dataset.sit);return}
+ const sd=tg.closest("[data-stand]");if(sd){rref.child("seats/"+sd.dataset.stand).remove();return}
+ const cf=tg.closest("[data-cfg]");if(cf){const k=cf.dataset.cfg;let v=cf.dataset.v;if(k==="timer")v=+v;const cfg={...cfgNow(),[k]:v};saveCfg(cfg);return}
+ if(tg.id==="start"){const cfg=cfgNow();if(mode==="solo"){S=null;firstSnap=false;lastKind=null}send({t:"start",cfg});return}
+ const a=tg.closest("[data-act]");if(a){const k=a.dataset.act;
+  if(k==="undo")send({t:"undo"});if(k==="restart"){$("vs").hidden=true;send({t:"reset"})}
+  if(k==="vs")showVs();if(k==="closevs")$("vs").hidden=true;return}
+ const sl=tg.closest("[data-slot]");if(sl&&!sl.disabled){pendingSlot=+sl.dataset.slot;render();return}
+ if(!S||!S.started)return;const st=stepOf(S);if(!st)return;
+ const m=tg.closest("[data-map]");if(m&&!m.disabled&&st.k==="map"&&canAct(st.side)){send({t:"choose",i:S.i,side:st.side,v:m.dataset.map});return}
+ const c=tg.closest("[data-ch]");if(c&&!c.disabled&&(st.k==="ban"||st.k==="pick")&&canAct(st.side)){send({t:"choose",i:S.i,side:st.side,v:c.dataset.ch,slot:pendingSlot});pendingSlot=null;return}
+ const w=tg.closest("[data-aw]");if(w&&st.k==="aw"&&canAct(w.dataset.side)){send({t:"choose",i:S.i,side:w.dataset.side,v:w.dataset.aw});return}
 });
-document.addEventListener("change",e=>{const p=e.target.closest("[data-pool]");if(!p)return;const k=p.dataset.pool;
- cfg.pool=p.checked?[...new Set([...cfg.pool,k])]:cfg.pool.filter(x=>x!==k);cfg.pool=MAPS.map(m=>m[0]).filter(x=>cfg.pool.includes(x));
- try{localStorage.setItem("os-draft-cfg",JSON.stringify(cfg))}catch(er){}$("start").disabled=cfg.pool.length<2});
-texts();render();
+document.addEventListener("change",e=>{const p=e.target.closest("[data-pool]");if(!p)return;const k=p.dataset.pool;const c=cfgNow();
+ let pool=p.checked?[...new Set([...c.pool,k])]:c.pool.filter(x=>x!==k);pool=MAPS.map(m=>m[0]).filter(x=>pool.includes(x));saveCfg({...c,pool})});
+function saveCfg(cfg){cfgLocal={...cfgLocal,...cfg};try{localStorage.setItem("os-draft-cfg2",JSON.stringify(cfgLocal))}catch(er){}
+ if(mode==="online"&&rref)send({t:"cfg",cfg});else{if(S&&!S.started)S=null;render()}}
+
+texts();
+const rc=new URL(location.href).searchParams.get("room");
+if(rc&&/^[A-Z0-9]{5}$/.test(rc.toUpperCase())){mode="online";render();enter(rc.toUpperCase(),false)}else render();
 }
 </script>
 </body>
