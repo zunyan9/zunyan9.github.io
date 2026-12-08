@@ -213,7 +213,7 @@ const AWL=[["TakeDownReduceCooldowns","아드레날린 분출","Adrenaline Rush"
 const L={
  ko:{title:"OMEGA SUMMIT 모의 드래프트",back:"← 조합판으로",setupT:"드래프트 설정",modeL:"방식",solo:"혼자 연습",online:"온라인 방",mkRoom:"방 만들기",or:"또는 코드로 참가",joinBtn:"참가",
   mapA:"맵 밴 먼저 하는 팀",autoL:"자동으로 둘 팀",none:"없음",awL:"시작 각성",awAll:"34개 중 자유 선택",awTwo:"무작위 후보 2개 (게임처럼)",timer:"턴 타이머",off:"끔",pool:"맵 풀 (체크한 맵 중에서 밴)",start:"드래프트 시작",
-  ruleNote:"순서: 맵 밴 A1 → B2 → A2 → B1 (맵이 1개 남을 때까지) → 캐릭터 밴 블루 1 → 레드 1 → 픽 블루 1 → 레드 2 → 블루 2 → 레드 1 → 시작 각성 (양 팀 동시, 둘 다 고르면 공개). 밴·픽된 캐릭터는 양 팀 모두 못 고르고 미러 픽 없음.",
+  ruleNote:"순서: 시작 각성 (양 팀 동시, 둘 다 고르면 공개) → 맵 밴 A1 → B2 → A2 → B1 (맵이 1개 남을 때까지) → 캐릭터 밴 블루 1 → 레드 1 → 픽 블루 1 → 레드 2 → 블루 2 → 레드 1. 밴·픽된 캐릭터는 양 팀 모두 못 고르고 미러 픽 없음.",
   blue:"블루",red:"레드",roomL:"방 코드",copy:"링크 복사",copied:"복사됨",leave:"나가기",coachB:"블루 감독",coachR:"레드 감독",sit:"참여",stand:"자리 비우기",empty:"빈자리",you:"나",viewers:"{n}명 보는 중",
   namePrompt:"감독 이름",noRoom:"방을 찾을 수 없어요.",offline:"온라인 방을 쓸 수 없어요 (연결 설정 없음).",
   phMapBan:"{t} 맵 밴",phBan:"{t} 캐릭터 밴",phPick:"{t} 픽",phAw:"시작 각성",turnMapBan:"{t}\n맵을 밴하세요",turnBan:"{t}\n캐릭터를 밴하세요",turnPick:"{t}\n캐릭터를 고르세요 ({n}개)",turnAw:"양 팀\n시작 각성을 고르세요",
@@ -224,7 +224,7 @@ const L={
   sOn:"🔊 소리",sOff:"🔇 소리",phMap:"MAP BAN",phMapS:"맵 밴 단계",phBanP:"STRIKER BAN",phBanS:"캐릭터 밴 단계",phPickP:"PICK PHASE",phPickS:"픽 단계",phAwP:"AWAKENING",phAwS:"시작 각성 선택",vsT:"경기 맵",go:"경기 시작!",close:"닫기",showVs:"매치업 다시 보기"},
  en:{title:"OMEGA SUMMIT Mock Draft",back:"← Back to team builder",setupT:"Draft setup",modeL:"Mode",solo:"Solo practice",online:"Online room",mkRoom:"Create room",or:"or join with a code",joinBtn:"Join",
   mapA:"Team that bans maps first",autoL:"Auto-play a team",none:"None",awL:"Starting awakening",awAll:"Free pick from 34",awTwo:"2 random options (like in game)",timer:"Turn timer",off:"Off",pool:"Map pool (bans come from checked maps)",start:"Start draft",
-  ruleNote:"Order: map bans A1 → B2 → A2 → B1 (until one map is left) → striker bans Blue 1 → Red 1 → picks Blue 1 → Red 2 → Blue 2 → Red 1 → starting awakening (both teams at once, revealed when both lock). Banned or picked strikers are gone for both teams; no mirror picks.",
+  ruleNote:"Order: starting awakening (both teams at once, revealed when both lock) → map bans A1 → B2 → A2 → B1 (until one map is left) → striker bans Blue 1 → Red 1 → picks Blue 1 → Red 2 → Blue 2 → Red 1. Banned or picked strikers are gone for both teams; no mirror picks.",
   blue:"Blue",red:"Red",roomL:"Room code",copy:"Copy link",copied:"Copied",leave:"Leave",coachB:"Blue coach",coachR:"Red coach",sit:"Join",stand:"Leave seat",empty:"Empty",you:"you",viewers:"{n} watching",
   namePrompt:"Coach name",noRoom:"Room not found.",offline:"Online rooms are unavailable (no connection config).",
   phMapBan:"{t} map ban",phBan:"{t} ban",phPick:"{t} pick",phAw:"Awakening",turnMapBan:"{t}\nban a map",turnBan:"{t}\nban a striker",turnPick:"{t}\npick a striker ({n})",turnAw:"Both teams\npick a starting awakening",
@@ -235,7 +235,7 @@ const L={
   sOn:"🔊 Sound",sOff:"🔇 Sound",phMap:"MAP BAN",phMapS:"Map ban phase",phBanP:"STRIKER BAN",phBanS:"Striker ban phase",phPickP:"PICK PHASE",phPickS:"Pick phase",phAwP:"AWAKENING",phAwS:"Starting awakening",vsT:"Match map",go:"Game on!",close:"Close",showVs:"Show matchup again"},
  ja:{title:"OMEGA SUMMIT 模擬ドラフト",back:"← 編成ツールへ",setupT:"ドラフト設定",modeL:"モード",solo:"ひとりで練習",online:"オンラインルーム",mkRoom:"ルームを作成",or:"またはコードで参加",joinBtn:"参加",
   mapA:"先にマップBANするチーム",autoL:"自動にするチーム",none:"なし",awL:"開始覚醒",awAll:"34個から自由に選択",awTwo:"ランダム候補2個（ゲームと同じ）",timer:"ターンタイマー",off:"オフ",pool:"マッププール（チェックしたマップからBAN）",start:"ドラフト開始",
-  ruleNote:"順番：マップBAN A1 → B2 → A2 → B1（1つ残るまで）→ キャラBAN ブルー1 → レッド1 → ピック ブルー1 → レッド2 → ブルー2 → レッド1 → 開始覚醒（両チーム同時、両方決まると公開）。BAN・ピックされたキャラは両チームとも選べず、ミラーなし。",
+  ruleNote:"順番：開始覚醒（両チーム同時、両方決まると公開）→ マップBAN A1 → B2 → A2 → B1（1つ残るまで）→ キャラBAN ブルー1 → レッド1 → ピック ブルー1 → レッド2 → ブルー2 → レッド1。BAN・ピックされたキャラは両チームとも選べず、ミラーなし。",
   blue:"ブルー",red:"レッド",roomL:"ルームコード",copy:"リンクをコピー",copied:"コピー済み",leave:"退出",coachB:"ブルー監督",coachR:"レッド監督",sit:"参加",stand:"席を空ける",empty:"空席",you:"自分",viewers:"{n}人が観戦中",
   namePrompt:"監督の名前",noRoom:"ルームが見つかりません。",offline:"オンラインルームは使えません（接続設定なし）。",
   phMapBan:"{t} マップBAN",phBan:"{t} キャラBAN",phPick:"{t} ピック",phAw:"開始覚醒",turnMapBan:"{t}\nマップをBANしてください",turnBan:"{t}\nキャラをBANしてください",turnPick:"{t}\nキャラを選んでください（{n}体）",turnAw:"両チーム\n開始覚醒を選んでください",
@@ -263,11 +263,11 @@ let mode="solo",room=null,fdb=null,rref=null,seats={},viewers=0,S=null,offset=0,
 
 // ---------- rules ----------
 function steps(cfg){
- const out=[];const A=cfg.mapA,B=A==="blue"?"red":"blue";const n=Math.max(0,(cfg.pool||[]).length-1);
+const out=[{k:"aw",side:"both"}];const A=cfg.mapA,B=A==="blue"?"red":"blue";const n=Math.max(0,(cfg.pool||[]).length-1);
  const seq=[A,B,B,A,A,B];for(let i=0;i<n&&i<seq.length;i++)out.push({k:"map",side:seq[i]});
  out.push({k:"ban",side:"blue"},{k:"ban",side:"red"});
  [["blue",1],["red",2],["blue",2],["red",1]].forEach(([s,c])=>{for(let i=0;i<c;i++)out.push({k:"pick",side:s,n:c})});
- out.push({k:"aw",side:"both"});return out;
+ return out;
 }
 const now=()=>Date.now()+offset;
 function norm(s){if(!s)return null;s.mapBans=s.mapBans||[];s.bans={blue:[],red:[],...(s.bans||{})};s.bans.blue=s.bans.blue||[];s.bans.red=s.bans.red||[];
@@ -275,7 +275,7 @@ function norm(s){if(!s)return null;s.mapBans=s.mapBans||[];s.bans={blue:[],red:[
 const stepOf=s=>steps(s.cfg)[s.i];
 const used=s=>new Set([...s.bans.blue,...s.bans.red,...s.picks.blue.map(x=>x.c),...s.picks.red.map(x=>x.c)]);
 const mapLeft=s=>s.cfg.pool.filter(k=>!s.mapBans.includes(k));
-function fresh(cfg){const s=norm({cfg:{...cfg},started:true,i:0,n:0});s.deadline=cfg.timer?now()+cfg.timer*1000:0;return s}
+function fresh(cfg){const s=norm({cfg:{...cfg},started:true,i:-1,n:0});next(s);return s}
 function strip(s){const c={...s};delete c.h;return JSON.stringify(c)}
 function next(s){s.i++;const st=stepOf(s);s.deadline=st&&s.cfg.timer?now()+s.cfg.timer*1000:0;
  if(st&&st.k==="aw"&&s.cfg.awMode==="two"&&!s.awOpts.length){const pool=AWL.map(a=>a[0]);const a=rnd(pool);let b=rnd(pool);while(b===a)b=rnd(pool);s.awOpts=[a,b]}}
