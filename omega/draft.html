@@ -32,7 +32,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-o
 .top a{color:var(--mute);font-size:14px}
 .wrap{max-width:1200px;margin:0 auto;padding:16px max(3vw,14px) 48px}
 </style>
-<header class="top"><div><h1 data-i="title"></h1><a href="./" data-i="back"></a></div><div class="seg" id="lang"></div></header>
+<header class="top"><div><h1 data-i="title"></h1><a href="./" data-i="back"></a></div><div style="display:flex;gap:8px;align-items:center"><div class="seg"><button id="snd" aria-pressed="true"></button></div><div class="seg" id="lang"></div></div></header>
 
 <div class="wrap">
 <style>
@@ -128,10 +128,62 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-o
 .sum h2{margin:0 0 8px;font-size:20px}
 .sum ol{margin:0;padding-left:20px;font-size:14px;color:var(--mute);columns:2 240px}
 footer{margin-top:28px;color:var(--mute);font-size:12px}
+/* 연출 */
+.team.turnOn{box-shadow:0 0 0 0 var(--tc);animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 28px 2px var(--tc)}}
+.pk.enter .im{animation:lockImg .55s cubic-bezier(.2,1.4,.4,1)}
+.pk.enter{animation:lockFlash .9s ease-out}
+@keyframes lockImg{0%{transform:scale(1.8) rotate(-8deg);opacity:0;filter:brightness(3)}100%{transform:none;opacity:1;filter:none}}
+@keyframes lockFlash{0%{box-shadow:0 0 0 0 var(--tc);background:var(--tc)}40%{box-shadow:0 0 30px 6px var(--tc)}100%{box-shadow:none}}
+.ban.enter{animation:banHit .5s ease-out}
+.ban.enter::after{animation:slash .35s .15s ease-out both}
+@keyframes banHit{0%{transform:scale(1.6);filter:none}60%{transform:scale(.9) rotate(-4deg)}100%{transform:none}}
+@keyframes slash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.mapban.enter{animation:stamp .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{0%{transform:scale(2);opacity:0}100%{transform:none;opacity:1}}
+.mp .st{animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}}
+.mapres.reveal{animation:reveal 1s cubic-bezier(.2,1,.3,1)}
+.mapres.reveal::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);animation:shine 1.1s .3s ease-out both}
+@keyframes reveal{0%{transform:scale(.6);opacity:0;filter:blur(8px)}100%{transform:none;opacity:1;filter:none}}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.clock.warn{color:#ef4444;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.18)}}
+.turn{animation:turnIn .35s ease-out}
+@keyframes turnIn{from{transform:translateY(8px);opacity:0}}
+.phase{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.phase div{width:120%;text-align:center;padding:22px 0;background:linear-gradient(90deg,transparent,var(--tc) 20%,var(--tc) 80%,transparent);color:#fff;font-family:"Chakra Petch",sans-serif;font-size:clamp(30px,6vw,64px);font-weight:700;letter-spacing:.04em;transform:skewY(-4deg);animation:sweep 1.3s cubic-bezier(.7,0,.3,1) both;text-shadow:0 2px 10px #0006}
+.phase small{display:block;font-size:clamp(13px,1.6vw,17px);font-family:"Noto Sans KR",sans-serif;opacity:.9;letter-spacing:0}
+@keyframes sweep{0%{transform:skewY(-4deg) translateX(-100%)}25%,75%{transform:skewY(-4deg) translateX(0)}100%{transform:skewY(-4deg) translateX(100%)}}
+.vs{position:fixed;inset:0;z-index:70;background:#07050e;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(14px,3vw,36px);color:#fff;animation:fadeIn .4s}
+.vs[hidden]{display:none}
+.vs .bg{position:absolute;inset:0;background:center/cover;opacity:.3;filter:blur(2px)}
+.vs>*:not(.bg){position:relative}
+.vs h2{margin:0;text-align:center;font-family:"Chakra Petch",sans-serif;font-size:clamp(18px,2.4vw,26px);opacity:.85}
+.vs .mid2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(8px,2vw,28px)}
+.vs .side{display:flex;flex-direction:column;gap:10px}
+.vs .side.b{align-items:flex-end}.vs .side.r{align-items:flex-start}
+.vs .card{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:14px;padding:8px 14px 8px 8px;border:2px solid var(--tc);width:min(320px,100%)}
+.vs .side.b .card{flex-direction:row-reverse;padding:8px 8px 8px 14px;text-align:right}
+.vs .card img{width:clamp(54px,7vw,84px);height:clamp(54px,7vw,84px);border-radius:10px;object-fit:cover}
+.vs .card b{display:block;font-size:clamp(15px,1.8vw,20px)}.vs .card small{opacity:.8}
+.vs .side.b .card{animation:inL .6s cubic-bezier(.2,1,.3,1) both}.vs .side.r .card{animation:inR .6s cubic-bezier(.2,1,.3,1) both}
+.vs .card:nth-child(2){animation-delay:.12s!important}.vs .card:nth-child(3){animation-delay:.24s!important}
+@keyframes inL{from{transform:translateX(-120%);opacity:0}}@keyframes inR{from{transform:translateX(120%);opacity:0}}
+.vs .vsT{font-family:"Chakra Petch",sans-serif;font-size:clamp(40px,8vw,96px);font-weight:700;background:linear-gradient(90deg,var(--blue),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;animation:vsPop .7s .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes vsPop{from{transform:scale(3);opacity:0}}
+.vs .bot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.vs .bot b{font-family:"Chakra Petch",sans-serif;font-size:clamp(22px,3vw,34px);animation:fadeIn .5s 1s both}
+.vs .bot button{border:0;border-radius:12px;background:#fff;color:#111;font-weight:700;min-height:44px;padding:0 22px}
+.vs .tl{font-size:13px;font-weight:700;opacity:.8}
+@media(max-width:600px){.vs .mid2{grid-template-columns:1fr}.vs .side.b,.vs .side.r{align-items:stretch}.vs .vsT{text-align:center}}
+
 </style>
 <section class="pool" id="poolSec"><h2 id="poolT"></h2><div class="legend" id="legend"></div><div id="poolG"></div></section>
 <section class="sum" id="sum"></section>
 <footer data-i="foot"></footer>
+<div id="phase"></div>
+<div class="vs" id="vs" hidden></div>
 </div>
 
 <script>
@@ -153,21 +205,21 @@ const L={
   phMapBan:"{t} 맵 밴",phBan:"{t} 캐릭터 밴",phPick:"{t} 픽",turnMapBan:"{t}\n맵을 밴하세요",turnBan:"{t}\n캐릭터를 밴하세요",turnPick:"{t}\n캐릭터를 고르세요 ({n}개)",
   assign:"누가 고를까요?",undo:"되돌리기",restart:"처음부터",toBuilder:"이 맵·조합으로 조합판 열기",done:"드래프트 끝",map:"경기 맵",bans:"밴",picks:"픽",empty:"비어 있음",
   banned:"밴",picked:"{t} 픽",mapBanned:"밴됨",poolMap:"맵 선택",poolCh:"캐릭터 선택",legTop:"점 = 우리 팀원의 '자신 있음'",timeUp:"시간 초과 — 무작위로 골랐어요",log:"진행 기록",
-  foot:"대회식 모의 드래프트 · 이 페이지는 이 기기에서만 진행돼요(공유되지 않음).",gk:"골키퍼",fw:"포워드",slot:"{n}번째 픽"},
+  foot:"대회식 모의 드래프트 · 이 페이지는 이 기기에서만 진행돼요(공유되지 않음).",gk:"골키퍼",fw:"포워드",slot:"{n}번째 픽",sOn:"🔊 소리",sOff:"🔇 소리",phMap:"MAP BAN",phMapS:"맵 밴 단계",phBanP:"STRIKER BAN",phBanS:"캐릭터 밴 단계",phPickP:"PICK PHASE",phPickS:"픽 단계",vsT:"경기 맵",go:"경기 시작!",close:"닫기",showVs:"매치업 다시 보기"},
  en:{title:"OMEGA SUMMIT Mock Draft",back:"← Back to team builder",setupT:"Draft setup",ourSide:"Our side",mapA:"Map ban order",opp:"Opponent",timer:"Turn timer",pool:"Map pool (bans come from checked maps)",start:"Start draft",
   ruleNote:"Order: map bans A1 → B2 → A2 → B1 (until one map is left) → striker bans Blue 1 → Red 1 → picks Blue 1 → Red 2 → Blue 2 → Red 1. Banned or picked strikers are gone for both teams; no mirror picks.",
   blue:"Blue",red:"Red",teamA:"Team A",teamB:"Team B",we:"Us",them:"Them",first:"First (Team A)",second:"Second (Team B)",manual:"I control both",auto:"Auto (random)",off:"Off",
   phMapBan:"{t} map ban",phBan:"{t} ban",phPick:"{t} pick",turnMapBan:"{t}\nban a map",turnBan:"{t}\nban a striker",turnPick:"{t}\npick a striker ({n})",
   assign:"Who takes this pick?",undo:"Undo",restart:"Restart",toBuilder:"Open this map and lineup in the builder",done:"Draft complete",map:"Match map",bans:"Bans",picks:"Picks",empty:"Empty",
   banned:"Banned",picked:"{t} pick",mapBanned:"Banned",poolMap:"Choose a map",poolCh:"Choose a striker",legTop:"Dot = a teammate is confident on it",timeUp:"Time's up — picked at random",log:"Draft log",
-  foot:"Tournament-style mock draft · runs on this device only (not shared).",gk:"Goalie",fw:"Forward",slot:"Pick {n}"},
+  foot:"Tournament-style mock draft · runs on this device only (not shared).",gk:"Goalie",fw:"Forward",slot:"Pick {n}",sOn:"🔊 Sound",sOff:"🔇 Sound",phMap:"MAP BAN",phMapS:"Map ban phase",phBanP:"STRIKER BAN",phBanS:"Striker ban phase",phPickP:"PICK PHASE",phPickS:"Pick phase",vsT:"Match map",go:"Game on!",close:"Close",showVs:"Show matchup again"},
  ja:{title:"OMEGA SUMMIT 模擬ドラフト",back:"← 編成ツールへ",setupT:"ドラフト設定",ourSide:"自チームの陣営",mapA:"マップBAN順",opp:"相手チーム",timer:"ターンタイマー",pool:"マッププール（チェックしたマップからBAN）",start:"ドラフト開始",
   ruleNote:"順番：マップBAN A1 → B2 → A2 → B1（1つ残るまで）→ キャラBAN ブルー1 → レッド1 → ピック ブルー1 → レッド2 → ブルー2 → レッド1。BAN・ピックされたキャラは両チームとも選べず、ミラーなし。",
   blue:"ブルー",red:"レッド",teamA:"Aチーム",teamB:"Bチーム",we:"自",them:"相手",first:"先（Aチーム）",second:"後（Bチーム）",manual:"両方とも自分で操作",auto:"自動（ランダム）",off:"オフ",
   phMapBan:"{t} マップBAN",phBan:"{t} キャラBAN",phPick:"{t} ピック",turnMapBan:"{t}\nマップをBANしてください",turnBan:"{t}\nキャラをBANしてください",turnPick:"{t}\nキャラを選んでください（{n}体）",
   assign:"誰が使いますか？",undo:"元に戻す",restart:"最初から",toBuilder:"このマップと編成を編成ツールで開く",done:"ドラフト終了",map:"試合マップ",bans:"BAN",picks:"ピック",empty:"空き",
   banned:"BAN",picked:"{t}ピック",mapBanned:"BAN済み",poolMap:"マップを選択",poolCh:"キャラを選択",legTop:"点＝味方の「自信あり」",timeUp:"時間切れ — ランダムで選びました",log:"進行ログ",
-  foot:"大会形式の模擬ドラフト・この端末でのみ進行（共有されません）。",gk:"ゴーリー",fw:"フォワード",slot:"{n}番目のピック"}
+  foot:"大会形式の模擬ドラフト・この端末でのみ進行（共有されません）。",gk:"ゴーリー",fw:"フォワード",slot:"{n}番目のピック",sOn:"🔊 サウンド",sOff:"🔇 サウンド",phMap:"MAP BAN",phMapS:"マップBANフェーズ",phBanP:"STRIKER BAN",phBanS:"キャラBANフェーズ",phPickP:"PICK PHASE",phPickS:"ピックフェーズ",vsT:"試合マップ",go:"試合開始！",close:"閉じる",showVs:"マッチアップをもう一度"}
 };
 let lang="ko";try{lang=localStorage.getItem("os-lang")||(navigator.language||"").slice(0,2);if(!L[lang])lang="ko"}catch(e){}
 const T=(k,v={})=>String(L[lang][k]).replace(/\{(\w)\}/g,(m,x)=>v[x]??"");
@@ -176,7 +228,31 @@ const $=id=>document.getElementById(id);
 
 let cfg={side:"blue",mapA:"we",opp:"manual",timer:0,pool:MAPS.filter(m=>m[2]).map(m=>m[0])};
 try{const c=JSON.parse(localStorage.getItem("os-draft-cfg")||"null");if(c)cfg={...cfg,...c,pool:(c.pool||cfg.pool).filter(k=>MN[k])}}catch(e){}
-let steps=[],hist=[],st=null,pendingWho=null,tick=null,left=0,msg="";
+let steps=[],hist=[],st=null,pendingWho=null,tick=null,left=0,msg="",fx=null,lastKind=null;
+let sound=true;try{sound=localStorage.getItem("os-snd")!=="0"}catch(e){}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ac=null;
+function tone(f,d=.12,type="sine",vol=.12,slide=0,delay=0){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SFX={
+ pick:()=>{tone(660,.12,"triangle",.14);tone(990,.22,"triangle",.12,0,.08)},
+ ban:()=>{tone(180,.28,"sawtooth",.13,-120);tone(90,.3,"square",.08,0,.02)},
+ map:()=>{tone(320,.18,"square",.09,-160)},
+ phase:()=>{tone(200,.5,"sawtooth",.07,600)},
+ tick:()=>tone(1200,.05,"square",.05),
+ reveal:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.35,"triangle",.11,0,i*.11))},
+ vs:()=>{tone(110,.6,"sawtooth",.1,220);[392,523,659].forEach((f,i)=>tone(f,.5,"triangle",.1,0,.45+i*.09))}
+};
+function phaseBanner(kind){if(reduce)return;const side=cur()?cur().side:"blue";
+ const [t,sub]=kind==="map"?[T("phMap"),T("phMapS")]:kind==="ban"?[T("phBanP"),T("phBanS")]:[T("phPickP"),T("phPickS")];
+ const el=$("phase");el.className="phase";el.style.setProperty("--tc",kind==="map"?"#7c3aed":kind==="ban"?"#e11d48":`var(--${side})`);
+ el.innerHTML=`<div>${esc(t)}<small>${esc(sub)}</small></div>`;SFX.phase();clearTimeout(el._t);el._t=setTimeout(()=>el.innerHTML="",1350)}
+function showVs(){
+ const ml=mapLeft()[0];const v=$("vs");
+ const side=s=>[0,1,2].map(i=>{const p=st.picks[s][i];if(!p)return "";const pl=p.w?P.find(x=>x.id===p.w):null;return `<div class="card" style="--tc:var(--${s})"><img src="${IMG(p.c)}" alt=""><div><b>${esc(NAME[p.c])}</b><small>${pl?esc(pl.who+" · "+T(pl.role)):""}</small></div></div>`}).join("");
+ v.innerHTML=`<div class="bg" style="background-image:url('${ml?MIMG(ml):""}')"></div><h2>${esc(T("vsT"))} · ${esc(ml?MN[ml]:"")}</h2>
+ <div class="mid2"><div class="side b"><div class="tl" style="color:var(--blue)">${esc(label("blue"))}</div>${side("blue")}</div><div class="vsT">VS</div><div class="side r"><div class="tl" style="color:var(--red)">${esc(label("red"))}</div>${side("red")}</div></div>
+ <div class="bot"><b>${esc(T("go"))}</b><button data-act="closevs">${esc(T("close"))}</button></div>`;
+ v.hidden=false;SFX.vs();}
 
 const sideOfTeam=w=>w==="we"?cfg.side:(cfg.side==="blue"?"red":"blue");
 const teamOfSide=s=>s===cfg.side?"we":"them";
@@ -204,13 +280,15 @@ function texts(){
  seg("timerSeg","timer",[[0,T("off")],[30,"30s"],[60,"60s"]]);
  $("mapchk").innerHTML=MAPS.map(([k,n])=>`<label><input type="checkbox" data-pool="${k}" ${cfg.pool.includes(k)?"checked":""}><img src="${MIMG(k)}" alt="">${esc(n)}</label>`).join("");
  $("start").disabled=cfg.pool.length<2;
+ $("snd").textContent=sound?T("sOn"):T("sOff");$("snd").setAttribute("aria-pressed",String(sound));
 }
 function team(side){
  const s=cfg.side===side,c=cur();const isNow=c&&c.side===side;
  const slots=[0,1,2].map(i=>{const p=st.picks[side][i];const nowSlot=isNow&&c.k==="pick"&&i===st.picks[side].length;
   const pl=p&&p.w?P.find(x=>x.id===p.w):null;
-  return `<div class="pk${nowSlot?" now":""}" style="--tc:var(--${side})"><div class="im" style="${p?`background-image:url('${IMG(p.c)}')`:""}"></div><div><b>${p?esc(NAME[p.c]):"—"}</b><small>${pl?`<span style="color:${pl.c};font-weight:700">${pl.who}</span> · ${T(pl.role)}`:esc(T("slot",{n:i+1}))}</small></div></div>`}).join("");
- const bans=`<div class="bans">${[0].map(i=>{const b=st.bans[side][i];return b?`<div class="ban" style="background-image:url('${IMG(b)}')" title="${esc(NAME[b])}"></div>`:`<div class="ban empty"></div>`}).join("")}${st.mapBans.map((m,i)=>steps[i]&&steps[i].side===side?`<span style="font-size:12px;color:var(--mute);align-self:center">✕ ${esc(MN[m])}</span>`:"").join("")}</div>`;
+  const ent=fx&&fx.k==="pick"&&fx.side===side&&p&&p.c===fx.v;
+  return `<div class="pk${nowSlot?" now":""}${ent?" enter":""}" style="--tc:var(--${side})"><div class="im" style="${p?`background-image:url('${IMG(p.c)}')`:""}"></div><div><b>${p?esc(NAME[p.c]):"—"}</b><small>${pl?`<span style="color:${pl.c};font-weight:700">${pl.who}</span> · ${T(pl.role)}`:esc(T("slot",{n:i+1}))}</small></div></div>`}).join("");
+ const bans=`<div class="bans">${[0].map(i=>{const b=st.bans[side][i];return b?`<div class="ban${fx&&fx.k==="ban"&&fx.v===b?" enter":""}" style="background-image:url('${IMG(b)}')" title="${esc(NAME[b])}"></div>`:`<div class="ban empty"></div>`}).join("")}${st.mapBans.map((m,i)=>steps[i]&&steps[i].side===side?`<span class="mapban${fx&&fx.k==="map"&&fx.v===m?" enter":""}" style="font-size:12px;color:var(--mute);align-self:center;display:inline-block">✕ ${esc(MN[m])}</span>`:"").join("")}</div>`;
  return `<h3>${esc(T(side))}<small>${esc(T(teamOfSide(side)))}</small></h3><div style="font-size:12px;color:var(--mute)">${esc(T("bans"))}</div>${bans}<div style="font-size:12px;color:var(--mute)">${esc(T("picks"))}</div>${slots}`;
 }
 function render(){
@@ -219,6 +297,7 @@ function render(){
  const c=cur();
  $("prog").innerHTML=steps.map((s,i)=>{const t=T(s.side);const lab=s.k==="map"?T("phMapBan",{t}):s.k==="ban"?T("phBan",{t}):T("phPick",{t});return `<span class="${s.side==="blue"?"b":"r"}${i<st.i?" done":""}${i===st.i?" now":""}" style="--tc:var(--${s.side})">${i+1}. ${esc(lab)}</span>`}).join("");
  $("tBlue").innerHTML=team("blue");$("tRed").innerHTML=team("red");
+ ["blue","red"].forEach(sd=>{const el=$(sd==="blue"?"tBlue":"tRed");el.classList.toggle("turnOn",!!(c&&c.side===sd));el.style.setProperty("--tc",`var(--${sd})`)});
  const ml=mapLeft();
  let mid="";
  if(c){
@@ -230,9 +309,9 @@ function render(){
    mid+=`<div style="font-size:13px;color:var(--mute)">${esc(T("assign"))}</div><div class="who">${P.map(p=>`<button data-who="${p.id}" style="--c:${p.c}" aria-pressed="${pendingWho===p.id}" ${taken.includes(p.id)?"disabled":""}>${p.who}</button>`).join("")}</div>`;
   }
  }else mid+=`<div class="turn" style="--tc:var(--ink)">${esc(T("done"))}</div>`;
- if(ml.length===1)mid+=`<div style="font-size:12px;color:var(--mute)">${esc(T("map"))}</div><div class="mapres"><img src="${MIMG(ml[0])}" alt=""><b>${esc(MN[ml[0]])}</b></div>`;
+ if(ml.length===1)mid+=`<div style="font-size:12px;color:var(--mute)">${esc(T("map"))}</div><div class="mapres${fx&&fx.reveal?" reveal":""}"><img src="${MIMG(ml[0])}" alt=""><b>${esc(MN[ml[0]])}</b></div>`;
  if(msg)mid+=`<div style="font-size:13px;color:var(--mute)">${esc(msg)}</div>`;
- mid+=`<div class="ctl"><button data-act="undo" ${hist.length?"":"disabled"}>${esc(T("undo"))}</button><button data-act="restart">${esc(T("restart"))}</button>${!c?`<button class="pri" data-act="builder">${esc(T("toBuilder"))}</button>`:""}</div>`;
+ mid+=`<div class="ctl"><button data-act="undo" ${hist.length?"":"disabled"}>${esc(T("undo"))}</button><button data-act="restart">${esc(T("restart"))}</button>${!c?`<button data-act="vs">${esc(T("showVs"))}</button><button class="pri" data-act="builder">${esc(T("toBuilder"))}</button>`:""}</div>`;
  $("mid").innerHTML=mid;
  // pool
  const sec=$("poolSec");
@@ -255,18 +334,24 @@ function summary(){
  s.innerHTML=`<h2>${esc(T("log"))}</h2><ol>${st.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
 }
 function snapshot(){hist.push(JSON.stringify(st));}
-function advance(){st.i++;pendingWho=null;msg="";startClock();render();if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
+function advance(){st.i++;pendingWho=null;msg="";startClock();
+ const nk=cur()?cur().k:"done";const ml=mapLeft();
+ if(fx&&fx.k==="map"&&ml.length===1){fx.reveal=true;setTimeout(()=>SFX.reveal(),250)}
+ render();
+ if(nk!==lastKind){if(nk==="done"){setTimeout(showVs,reduce?0:700)}else setTimeout(()=>phaseBanner(nk),fx&&fx.reveal?900:150);lastKind=nk}
+ fx=null;if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
 function act(choice,silent){
  const c=cur();if(!c)return;
  snapshot();
  const t=T(c.side);
- if(c.k==="map"){st.mapBans.push(choice);st.log.push(`${T("phMapBan",{t})}: ${MN[choice]}`)}
- else if(c.k==="ban"){st.bans[c.side].push(choice);st.log.push(`${T("phBan",{t})}: ${NAME[choice]}`)}
+ fx={k:c.k,side:c.side,v:choice};
+ if(c.k==="map"){st.mapBans.push(choice);st.log.push(`${T("phMapBan",{t})}: ${MN[choice]}`);SFX.map()}
+ else if(c.k==="ban"){st.bans[c.side].push(choice);st.log.push(`${T("phBan",{t})}: ${NAME[choice]}`);SFX.ban()}
  else{
   let w=null;
   if(teamOfSide(c.side)==="we"){const taken=st.picks[c.side].map(x=>x.w);w=pendingWho&&!taken.includes(pendingWho)?pendingWho:bestWho(choice,taken)}
   st.picks[c.side].push({c:choice,w});
-  const pl=w?P.find(x=>x.id===w):null;st.log.push(`${T("phPick",{t})}: ${NAME[choice]}${pl?` → ${pl.who}`:""}`);
+  const pl=w?P.find(x=>x.id===w):null;st.log.push(`${T("phPick",{t})}: ${NAME[choice]}${pl?` → ${pl.who}`:""}`);SFX.pick();
  }
  advance();
 }
@@ -282,9 +367,9 @@ function randomChoice(){
 function autoMove(){if(cur()&&isAuto(cur().side))act(randomChoice())}
 function startClock(){
  clearInterval(tick);if(!cfg.timer||!cur())return;left=cfg.timer;
- tick=setInterval(()=>{left--;const el=$("clock");if(el)el.textContent=left;if(left<=0){clearInterval(tick);act(randomChoice());msg=T("timeUp");render()}},1000);
+ tick=setInterval(()=>{left--;const el=$("clock");if(el){el.textContent=left;el.classList.toggle("warn",left<=5)}if(left<=5&&left>0)SFX.tick();if(left<=0){clearInterval(tick);act(randomChoice());msg=T("timeUp");render()}},1000);
 }
-function begin(){build();st=fresh();hist=[];pendingWho=null;msg="";startClock();render();window.scrollTo({top:0});if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
+function begin(){build();st=fresh();hist=[];pendingWho=null;msg="";fx=null;lastKind=cur().k;startClock();render();window.scrollTo({top:0});phaseBanner(lastKind);if(cur()&&isAuto(cur().side))setTimeout(autoMove,550)}
 function toBuilder(){
  const ml=mapLeft();const we=cfg.side;const pk=st.picks[we];
  const g=id=>(pk.find(x=>x.w===id)||{}).c||"";
@@ -292,13 +377,16 @@ function toBuilder(){
  location.href="./#b="+k+":"+[g("dev"),g("zun"),g("nis")].join(",");
 }
 document.addEventListener("click",e=>{
+ if(e.target.id==="snd"){sound=!sound;try{localStorage.setItem("os-snd",sound?"1":"0")}catch(er){}texts();if(sound)SFX.pick();return}
  const lg=e.target.closest("[data-l]");if(lg){lang=lg.dataset.l;try{localStorage.setItem("os-lang",lang)}catch(er){}texts();render();return}
  const cf=e.target.closest("[data-cfg]");if(cf){const k=cf.dataset.cfg;let v=cf.dataset.v;if(k==="timer")v=+v;cfg[k]=v;try{localStorage.setItem("os-draft-cfg",JSON.stringify(cfg))}catch(er){}texts();return}
  if(e.target.id==="start"){begin();return}
  const a=e.target.closest("[data-act]");if(a){const k=a.dataset.act;
-  if(k==="undo"&&hist.length){clearInterval(tick);st=JSON.parse(hist.pop());while(hist.length&&cur()&&isAuto(cur().side)){st=JSON.parse(hist.pop())}pendingWho=null;msg="";startClock();render()}
-  if(k==="restart"){clearInterval(tick);st=null;render();texts()}
-  if(k==="builder")toBuilder();return}
+  if(k==="undo"&&hist.length){clearInterval(tick);st=JSON.parse(hist.pop());while(hist.length&&cur()&&isAuto(cur().side)){st=JSON.parse(hist.pop())}pendingWho=null;msg="";fx=null;$("vs").hidden=true;lastKind=cur()?cur().k:"done";startClock();render()}
+  if(k==="restart"){clearInterval(tick);$("vs").hidden=true;st=null;render();texts()}
+  if(k==="builder")toBuilder();
+  if(k==="vs")showVs();
+  if(k==="closevs")$("vs").hidden=true;return}
  const w=e.target.closest("[data-who]");if(w&&!w.disabled){pendingWho=pendingWho===w.dataset.who?null:w.dataset.who;render();return}
  const c=cur();if(!c||isAuto(c.side))return;
  const m=e.target.closest("[data-map]");if(m&&!m.disabled&&c.k==="map"){act(m.dataset.map);return}
