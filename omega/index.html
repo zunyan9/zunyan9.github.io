@@ -77,7 +77,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 <main style="padding:16px max(3vw,14px) 40px">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
 .shot{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot .cap{position:absolute;inset:auto 0 0 0;padding:28px 14px 10px;background:linear-gradient(transparent,#000c);color:#fff}
@@ -85,6 +85,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .shot .cap span{font-size:13px;opacity:.9}
 .shot .grpTag{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;background:#000a;color:#fff;padding:2px 9px;border-radius:99px}
 .side2{display:flex;flex-direction:column;gap:10px}
+.savH{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);margin:2px 0}
+.savF{display:flex;flex-wrap:wrap;gap:4px}
+.savF button{border:1px solid var(--line);background:var(--card);border-radius:99px;font-size:12px;font-weight:700;padding:0 10px;min-height:28px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.savF button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.savF button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#saved{max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+.row .by{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:1px 8px;white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools select,.tools button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:14px}
 .total{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -103,7 +110,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div class="last" id="last"></div>
   <div class="tools"><select id="copyFrom"></select><button type="button" id="resetMap"></button><button type="button" id="shareBtn"></button></div>
   <form class="save" id="saveForm"><input id="saveName" maxlength="30"><button data-i="save"></button></form>
-  <div id="savedWrap"><div style="font-size:13px;color:var(--mute);margin:2px 0" data-i="savT"></div><div id="saved"></div></div>
+  <div id="savedWrap"><div class="savH"><span data-i="savT"></span><div class="savF" id="savF"></div></div><div id="saved"></div></div>
  </div>
 </section>
 
@@ -225,19 +232,19 @@ const GOF=Object.fromEntries(GROUPS.flatMap(([g,ids])=>ids.map(i=>[i,g])));
 const L={
  ko:{title:"OMEGA SUMMIT 조합 짜기",intro:"맵을 고르고, 자리를 누른 뒤 캐릭터를 고르세요. 같은 맵에서 같은 캐릭터는 한 번만 쓸 수 있어요.",team:"팀 자신감",savT:"이 맵에 저장된 조합",save:"저장",ph:"조합 이름 (예: 기본)",phFull:"세 자리를 모두 채워야 저장돼요",
   foot:"맵 정보와 이미지: Omega Strikers Wiki (wiki.gg, CC BY-SA). 각성 이름·아이콘: 게임 파일. 캐릭터 이미지: TierMaker Omega Strikers 템플릿. 티어는 각자 공유한 티어표를 Dev의 4단계로 맞춘 것.",
-  gk:"골키퍼",fw:"포워드",none:"미선택",pickT:"{w} ({r}) 캐릭터 선택",byTier:"티어별",all:"전체",n:"{n}명",used:"{w} 사용 중",topB:"테두리 강조 = {w}의 '자신 있음'",alsoTop:"{w}도 자신 있음",empty:"",del:"삭제",meW:"나",draftL:"모의 드래프트 →",pwT:"팀 비밀번호",pwS:"OMEGA SUMMIT 팀 전용 페이지예요. 비밀번호를 입력해 주세요.",pwB:"들어가기",pwE:"비밀번호가 맞지 않아요.",pwC:"확인 중…",whoT:"누구세요?",whoS:"고르면 누가 바꿨는지 표시되고, 내 자리부터 고를 수 있어요. 나중에 오른쪽 위에서 바꿀 수 있어요.",whoSkip:"구경만 할게요",kCh:"캐릭터",nAw:"{n}개",kAw:"시작 각성",kRa:"역할 각성",raAdd:"+ 역할 각성",raT:"{w} ({r}) 역할 각성 선택",raNote:"역할 전용 각성은 각자 따로 골라요. 다시 누르면 해제돼요.",awAdd:"+ 시작 각성 (팀 전체)",awAll:"시작 각성 (팀 전체)",awT:"시작 각성 선택 · 팀 전체에 적용",grpGk:"골키퍼 전용",grpFw:"포워드 전용",grpAll:"공통 각성",awNote:"게임 파일 기준 각성. 다시 누르면 선택 해제돼요.",share:"공유 링크 복사",copied:"링크를 복사했어요",gotLink:"링크로 받은 조합이 있어요 ({n}개 맵)",apply:"불러오기",close:"닫기",whoAmI:"나는…",stLive:"실시간 공유 중",stLocal:"이 브라우저에 저장 · 링크로 공유",stRead:"보기 전용",stConn:"연결 중…",stOff:"연결이 안 돼서 이 브라우저에만 저장 중",lastBy:"마지막 변경: {w} · {t}",someone:"누군가",byW:"{w} 저장",inUse:"이 맵에서 {w}의 픽",clear:"선택 해제",def:"조합 {n}",copy:"다른 맵 조합 복사…",reset:"선택 초기화",savedN:"저장 {n}개",
+  gk:"골키퍼",fw:"포워드",none:"미선택",pickT:"{w} ({r}) 캐릭터 선택",byTier:"티어별",all:"전체",n:"{n}명",used:"{w} 사용 중",topB:"테두리 강조 = {w}의 '자신 있음'",alsoTop:"{w}도 자신 있음",empty:"",del:"삭제",meW:"나",allW:"전체",etcW:"기타",draftL:"모의 드래프트 →",pwT:"팀 비밀번호",pwS:"OMEGA SUMMIT 팀 전용 페이지예요. 비밀번호를 입력해 주세요.",pwB:"들어가기",pwE:"비밀번호가 맞지 않아요.",pwC:"확인 중…",whoT:"누구세요?",whoS:"고르면 누가 바꿨는지 표시되고, 내 자리부터 고를 수 있어요. 나중에 오른쪽 위에서 바꿀 수 있어요.",whoSkip:"구경만 할게요",kCh:"캐릭터",nAw:"{n}개",kAw:"시작 각성",kRa:"역할 각성",raAdd:"+ 역할 각성",raT:"{w} ({r}) 역할 각성 선택",raNote:"역할 전용 각성은 각자 따로 골라요. 다시 누르면 해제돼요.",awAdd:"+ 시작 각성 (팀 전체)",awAll:"시작 각성 (팀 전체)",awT:"시작 각성 선택 · 팀 전체에 적용",grpGk:"골키퍼 전용",grpFw:"포워드 전용",grpAll:"공통 각성",awNote:"게임 파일 기준 각성. 다시 누르면 선택 해제돼요.",share:"공유 링크 복사",copied:"링크를 복사했어요",gotLink:"링크로 받은 조합이 있어요 ({n}개 맵)",apply:"불러오기",close:"닫기",whoAmI:"나는…",stLive:"실시간 공유 중",stLocal:"이 브라우저에 저장 · 링크로 공유",stRead:"보기 전용",stConn:"연결 중…",stOff:"연결이 안 돼서 이 브라우저에만 저장 중",lastBy:"마지막 변경: {w} · {t}",someone:"누군가",byW:"{w} 저장",inUse:"이 맵에서 {w}의 픽",clear:"선택 해제",def:"조합 {n}",copy:"다른 맵 조합 복사…",reset:"선택 초기화",savedN:"저장 {n}개",
   groups:{rot:"현재 로테이션",out:"로테이션 외"},
   tiers:["자신 있음","아마 가능","출전 안 할 듯","–"],ts:["자신","아마","출전X","–"],
   notes:{aimi:"중앙 구멍: 넉아웃 위험, 코어가 튕겨 나감",atlas:"중앙 중력장이 코어를 끌어당긴 뒤 폭발",clarion:"라운드마다 5가지 변형 중 하나로 바뀜",obscura:"포털이 스트라이커와 코어를 이동시킴",night:"중앙 가속 게이트",taiko:"중앙·벽의 북이 밀쳐냄",ahten:"파워 오브 위치 6곳, 큰 골 배리어 1개",demon:"두 번 맞아야 깨지는 골 배리어, 중앙 스피커가 밀쳐냄",inky:"큰 골 배리어, 배리어가 깨지면 대포가 물을 발사",oni:"위아래 가장자리에 가속 패드"}},
  en:{title:"OMEGA SUMMIT Team Builder",intro:"Choose a map, tap a slot, then pick a character. Each character can be used once per map.",team:"Team confidence",savT:"Lineups saved for this map",save:"Save",ph:"Lineup name (e.g. Default)",phFull:"Fill all three slots to save",
   foot:"Map info and images: Omega Strikers Wiki (wiki.gg, CC BY-SA). Awakening names and icons: game files. Character images: TierMaker Omega Strikers template. Tiers are each player's own list, mapped to Dev's four categories.",
-  gk:"Goalie",fw:"Forward",none:"Not picked",pickT:"Pick for {w} ({r})",byTier:"By tier",all:"All",n:"{n}",used:"{w} has it",topB:"Highlighted border = {w}: Confident",alsoTop:"{w} also confident",empty:"",del:"Delete",meW:"me",draftL:"Mock draft →",pwT:"Team password",pwS:"This page is for the OMEGA SUMMIT team. Enter the password.",pwB:"Enter",pwE:"Wrong password.",pwC:"Checking…",whoT:"Who are you?",whoS:"Your name shows on your changes, and your slot opens first. You can change it later at the top right.",whoSkip:"Just looking",kCh:"Striker",nAw:"{n}",kAw:"Starting awakening",kRa:"Role awakening",raAdd:"+ Role awakening",raT:"Role awakening for {w} ({r})",raNote:"Role-only awakenings are picked per player. Tap again to clear.",awAdd:"+ Starting awakening (whole team)",awAll:"Starting awakening (team)",awT:"Starting awakening · applies to the whole team",grpGk:"Goalie only",grpFw:"Forward only",grpAll:"General",awNote:"Awakenings from the game files. Tap again to clear.",share:"Copy share link",copied:"Link copied",gotLink:"This link has lineups for {n} map(s)",apply:"Load them",close:"Dismiss",whoAmI:"I am…",stLive:"Live, shared",stLocal:"Saved in this browser · share by link",stRead:"View only",stConn:"Connecting…",stOff:"Can't connect, saving in this browser only",lastBy:"Last change: {w} · {t}",someone:"Someone",byW:"saved by {w}",inUse:"{w}'s pick on this map",clear:"Clear pick",def:"Lineup {n}",copy:"Copy from another map…",reset:"Reset picks",savedN:"{n} saved",
+  gk:"Goalie",fw:"Forward",none:"Not picked",pickT:"Pick for {w} ({r})",byTier:"By tier",all:"All",n:"{n}",used:"{w} has it",topB:"Highlighted border = {w}: Confident",alsoTop:"{w} also confident",empty:"",del:"Delete",meW:"me",allW:"All",etcW:"Other",draftL:"Mock draft →",pwT:"Team password",pwS:"This page is for the OMEGA SUMMIT team. Enter the password.",pwB:"Enter",pwE:"Wrong password.",pwC:"Checking…",whoT:"Who are you?",whoS:"Your name shows on your changes, and your slot opens first. You can change it later at the top right.",whoSkip:"Just looking",kCh:"Striker",nAw:"{n}",kAw:"Starting awakening",kRa:"Role awakening",raAdd:"+ Role awakening",raT:"Role awakening for {w} ({r})",raNote:"Role-only awakenings are picked per player. Tap again to clear.",awAdd:"+ Starting awakening (whole team)",awAll:"Starting awakening (team)",awT:"Starting awakening · applies to the whole team",grpGk:"Goalie only",grpFw:"Forward only",grpAll:"General",awNote:"Awakenings from the game files. Tap again to clear.",share:"Copy share link",copied:"Link copied",gotLink:"This link has lineups for {n} map(s)",apply:"Load them",close:"Dismiss",whoAmI:"I am…",stLive:"Live, shared",stLocal:"Saved in this browser · share by link",stRead:"View only",stConn:"Connecting…",stOff:"Can't connect, saving in this browser only",lastBy:"Last change: {w} · {t}",someone:"Someone",byW:"saved by {w}",inUse:"{w}'s pick on this map",clear:"Clear pick",def:"Lineup {n}",copy:"Copy from another map…",reset:"Reset picks",savedN:"{n} saved",
   groups:{rot:"Current rotation",out:"Out of rotation"},
   tiers:["Confident","Maybe","Unlikely","–"],ts:["Conf.","Maybe","Unlikely","–"],
   notes:{aimi:"Center hole: KO risk, bounces the core",atlas:"Center gravity well pulls the core, then explodes",clarion:"Morphs into one of 5 variants each round",obscura:"Portals teleport strikers and the core",night:"Speed gates in the center",taiko:"Drums in the center and walls knock units away",ahten:"6 power orb spots, one large goal barrier",demon:"Goal barrier takes 2 hits, midfield speakers push units",inky:"Large goal barrier; a cannon fires water once it breaks",oni:"Speed boosters along the top and bottom edges"}},
  ja:{title:"OMEGA SUMMIT 編成ツール",intro:"マップを選び、枠を押してからキャラを選んでください。同じマップで同じキャラは1回しか使えません。",team:"チームの自信度",savT:"このマップの保存編成",save:"保存",ph:"編成名（例：基本）",phFull:"3枠すべて埋めると保存できます",
   foot:"マップ情報・画像：Omega Strikers Wiki（wiki.gg、CC BY-SA）。覚醒の名前・アイコン：ゲームファイル。キャラ画像：TierMaker Omega Strikers テンプレート。ティアは各自のティア表をDevの4段階に合わせたものです。保存はこのブラウザのみ。",
-  gk:"ゴーリー",fw:"フォワード",none:"未選択",pickT:"{w}（{r}）のキャラ選択",byTier:"ティア別",all:"全体",n:"{n}人",used:"{w}が使用中",topB:"枠線の強調 = {w}の「自信あり」",alsoTop:"{w}も自信あり",empty:"",del:"削除",meW:"自分",draftL:"模擬ドラフト →",pwT:"チームパスワード",pwS:"OMEGA SUMMITチーム専用ページです。パスワードを入力してください。",pwB:"入る",pwE:"パスワードが違います。",pwC:"確認中…",whoT:"どなたですか？",whoS:"選ぶと誰が変更したか表示され、自分の枠から選べます。あとで右上から変更できます。",whoSkip:"見るだけ",kCh:"キャラ",nAw:"{n}個",kAw:"開始覚醒",kRa:"ロール覚醒",raAdd:"+ ロール覚醒",raT:"{w}（{r}）のロール覚醒を選択",raNote:"ロール専用覚醒は各自で選びます。もう一度押すと解除。",awAdd:"+ 開始覚醒（チーム全体）",awAll:"開始覚醒（チーム全体）",awT:"開始覚醒の選択・チーム全員に適用",grpGk:"ゴーリー専用",grpFw:"フォワード専用",grpAll:"共通覚醒",awNote:"ゲームファイル基準の覚醒。もう一度押すと解除。",share:"共有リンクをコピー",copied:"リンクをコピーしました",gotLink:"リンクで受け取った編成があります（{n}マップ）",apply:"読み込む",close:"閉じる",whoAmI:"自分は…",stLive:"リアルタイム共有中",stLocal:"このブラウザに保存・リンクで共有",stRead:"閲覧のみ",stConn:"接続中…",stOff:"接続できないため、このブラウザにのみ保存中",lastBy:"最終変更：{w}・{t}",someone:"誰か",byW:"{w}が保存",inUse:"このマップで{w}がピック中",clear:"選択解除",def:"編成 {n}",copy:"他のマップからコピー…",reset:"選択をリセット",savedN:"保存 {n}件",
+  gk:"ゴーリー",fw:"フォワード",none:"未選択",pickT:"{w}（{r}）のキャラ選択",byTier:"ティア別",all:"全体",n:"{n}人",used:"{w}が使用中",topB:"枠線の強調 = {w}の「自信あり」",alsoTop:"{w}も自信あり",empty:"",del:"削除",meW:"自分",allW:"全員",etcW:"その他",draftL:"模擬ドラフト →",pwT:"チームパスワード",pwS:"OMEGA SUMMITチーム専用ページです。パスワードを入力してください。",pwB:"入る",pwE:"パスワードが違います。",pwC:"確認中…",whoT:"どなたですか？",whoS:"選ぶと誰が変更したか表示され、自分の枠から選べます。あとで右上から変更できます。",whoSkip:"見るだけ",kCh:"キャラ",nAw:"{n}個",kAw:"開始覚醒",kRa:"ロール覚醒",raAdd:"+ ロール覚醒",raT:"{w}（{r}）のロール覚醒を選択",raNote:"ロール専用覚醒は各自で選びます。もう一度押すと解除。",awAdd:"+ 開始覚醒（チーム全体）",awAll:"開始覚醒（チーム全体）",awT:"開始覚醒の選択・チーム全員に適用",grpGk:"ゴーリー専用",grpFw:"フォワード専用",grpAll:"共通覚醒",awNote:"ゲームファイル基準の覚醒。もう一度押すと解除。",share:"共有リンクをコピー",copied:"リンクをコピーしました",gotLink:"リンクで受け取った編成があります（{n}マップ）",apply:"読み込む",close:"閉じる",whoAmI:"自分は…",stLive:"リアルタイム共有中",stLocal:"このブラウザに保存・リンクで共有",stRead:"閲覧のみ",stConn:"接続中…",stOff:"接続できないため、このブラウザにのみ保存中",lastBy:"最終変更：{w}・{t}",someone:"誰か",byW:"{w}が保存",inUse:"このマップで{w}がピック中",clear:"選択解除",def:"編成 {n}",copy:"他のマップからコピー…",reset:"選択をリセット",savedN:"保存 {n}件",
   groups:{rot:"現在のローテーション",out:"ローテーション外"},
   tiers:["自信あり","たぶん","出場はなさそう","–"],ts:["自信","たぶん","なさそう","–"],
   notes:{aimi:"中央の穴：ノックアウト注意、コアが跳ね返る",atlas:"中央の重力場がコアを引き寄せた後に爆発",clarion:"ラウンドごとに5種類の変化のどれかに変わる",obscura:"ポータルがストライカーとコアを移動させる",night:"中央に加速ゲート",taiko:"中央と壁の太鼓が吹き飛ばす",ahten:"パワーオーブ出現地点6か所、大きなゴールバリア1枚",demon:"2回当てると壊れるゴールバリア、中央のスピーカーが押し出す",inky:"大きなゴールバリア、壊れると大砲が水を発射",oni:"上下の端に加速パッド"}}
@@ -252,7 +259,7 @@ const blank=()=>({dev:null,zun:null,nis:null,aw:null,rdev:null,rzun:null,rnis:nu
 let maps=Object.fromEntries(ALL.map(k=>[k,blank()])),map="aimi",active="dev",mode="tier",kind="ch",saved=[];
 try{const s=JSON.parse(localStorage.getItem("os-maps")||"null");if(s)for(const k in maps)if(s[k])maps[k]=Object.assign(blank(),s[k]);map=localStorage.getItem("os-map")||map;if(!MN[map])map="aimi";saved=JSON.parse(localStorage.getItem("os-saved")||"[]")}catch(e){}
 saved=saved.filter(v=>MN[v.map]).map((v,i)=>({id:v.id||"l"+i,...v}));
-let db=null,me=null,status="conn",canWrite=true,incoming=null;const meta={};
+let db=null,me=null,status="conn",canWrite=true,incoming=null,savedBy="all";const meta={};
 try{me=localStorage.getItem("os-me")||null;if(me==="-")me=null}catch(e){}
 const persist=()=>{try{localStorage.setItem("os-map",map);if(!db){localStorage.setItem("os-maps",JSON.stringify(maps));localStorage.setItem("os-saved",JSON.stringify(saved))}}catch(e){}};
 const okId=v=>typeof v==="string"&&NAME[v]?v:null;
@@ -287,9 +294,14 @@ function hero(){
  $("copyFrom").disabled=!others.length;
  const s=score(maps[map]);$("score").textContent=s;$("meter").style.width=s+"%";
  const m=meta[map];$("last").textContent=db&&m&&m.at?T("lastBy",{w:nameOf(m.by),t:new Date(m.at).toLocaleString(lang,{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}):"";
- const mine=saved.filter(v=>v.map===map).map(v=>[v,v.id]);
- $("savedWrap").hidden=!mine.length;
- $("saved").innerHTML=mine.map(([v,i])=>`<button class="row" data-v="${esc(i)}"><span class="ims">${P.map(p=>`<img src="${IMG[v.pk[p.id]]}" alt="" style="--c:${p.c}">`).join("")}</span><span class="tx"><b>${esc(v.name)}</b>${P.map(p=>esc(NAME[v.pk[p.id]])+(v.pk["r"+p.id]?" ("+esc(AN(v.pk["r"+p.id]))+")":"")).join(" · ")}${v.pk.aw?" · "+esc(AN(v.pk.aw)):""} · ${score(v.pk)}${db&&v.by?` · ${esc(T("byW",{w:nameOf(v.by)}))}`:""}</span>${canWrite?`<span class="del" role="button" data-del="${esc(i)}">${T("del")}</span>`:""}</button>`).join("");
+ const onMap=saved.filter(v=>v.map===map);
+ $("savedWrap").hidden=!onMap.length;
+ const whoKey=v=>P.some(p=>p.who===v.by)?v.by:"etc";
+ const counts={};onMap.forEach(v=>{const k=whoKey(v);counts[k]=(counts[k]||0)+1});
+ if(savedBy!=="all"&&!counts[savedBy])savedBy="all";
+ $("savF").innerHTML=[["all",T("allW"),"var(--ink)",onMap.length],...P.map(p=>[p.who,p.who,p.c,counts[p.who]||0]),["etc",T("etcW"),"#64748b",counts.etc||0]].filter(x=>x[0]==="all"||x[3]).map(([k,l,c,n])=>`<button data-savf="${esc(k)}" aria-pressed="${savedBy===k}" style="--c:${c}">${k!=="all"?"<i></i>":""}${esc(l)} ${n}</button>`).join("");
+ const mine=onMap.filter(v=>savedBy==="all"||whoKey(v)===savedBy).map(v=>[v,v.id]);
+ $("saved").innerHTML=mine.map(([v,i])=>`<button class="row" data-v="${esc(i)}"><span class="ims">${P.map(p=>`<img src="${IMG[v.pk[p.id]]}" alt="" style="--c:${p.c}">`).join("")}</span>${(pl=>pl?`<span class="by" style="--c:${pl.c}">${pl.who}</span>`:"")(P.find(p=>p.who===v.by))}<span class="tx"><b>${esc(v.name)}</b>${P.map(p=>esc(NAME[v.pk[p.id]])+(v.pk["r"+p.id]?" ("+esc(AN(v.pk["r"+p.id]))+")":"")).join(" · ")}${v.pk.aw?" · "+esc(AN(v.pk.aw)):""} · ${score(v.pk)}</span>${canWrite?`<span class="del" role="button" data-del="${esc(i)}">${T("del")}</span>`:""}</button>`).join("");
 }
 function teamAw(){const a=maps[map].aw;
  $("teamaw").innerHTML=`<button type="button" class="rst" data-reset>${esc(T("reset"))}</button><span class="awc${a?" on":""}" data-awteam role="button" style="--c:var(--ink)">${a?`<img src="${AIMG(a)}" alt=""><span>${esc(T("awAll"))}: ${esc(AN(a))}</span>`:`<span>${esc(T("awAdd"))}</span>`}</span>${a?`<span class="clr" data-awclr role="button" style="position:static;display:inline-grid;vertical-align:middle">×</span>`:""}`}
@@ -367,6 +379,7 @@ document.addEventListener("click",e=>{
  const rac=e.target.closest("[data-raslot]");if(rac){e.stopPropagation();active=rac.dataset.raslot;kind="ra";slots();pool();document.querySelector(".bar").scrollIntoView({behavior:"smooth",block:"start"});return}
  const ra=e.target.closest("[data-ra]");if(ra&&canWrite){const key="r"+active,pk={...maps[map]};pk[key]=pk[key]===ra.dataset.ra?null:ra.dataset.ra;setMap(map,pk);return}
  const awc=e.target.closest("[data-awteam]");if(awc){kind="aw";slots();pool();document.querySelector(".bar").scrollIntoView({behavior:"smooth",block:"start"});return}
+ const sf=e.target.closest("[data-savf]");if(sf){savedBy=sf.dataset.savf;hero();return}
  const k2=e.target.closest("[data-k]");if(k2){kind=k2.dataset.k;pool();return}
  const aw=e.target.closest("[data-aw]");if(aw&&canWrite){const pk={...maps[map]};pk.aw=pk.aw===aw.dataset.aw?null:aw.dataset.aw;setMap(map,pk);return}
  const s=e.target.closest("[data-s]");if(s){active=s.dataset.s;slots();pool();return}
