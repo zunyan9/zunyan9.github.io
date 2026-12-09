@@ -104,7 +104,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.shot{aspect-ratio:21/9}.shot .cap{padding-top:18px}}
 </style>
 <section class="hero">
- <div class="shot"><img id="mapImg" alt=""><span class="grpTag" id="mapGrp"></span><div class="cap"><b id="mapName"></b><span id="mapNote"></span></div></div>
+ <div class="shot"><img id="mapImg" alt=""><div class="cap"><b id="mapName"></b><span id="mapNote"></span></div></div>
  <div class="side2">
   <div class="total"><span data-i="team"></span><div class="meter"><i id="meter" style="width:0"></i></div><b id="score">0</b></div>
   <div class="last" id="last"></div>
@@ -285,10 +285,10 @@ function texts(){
  $("lang").innerHTML=[["ko","한국어"],["en","English"],["ja","日本語"]].map(([k,l])=>`<button data-l="${k}" aria-pressed="${lang===k}">${l}</button>`).join("");
 }
 function mapList(){
- $("maps").innerHTML=GROUPS.map(([g,ids])=>`<h3>${esc(L[lang].groups[g])}</h3><div class="grp">${ids.map(k=>`<button class="mp" data-map="${k}" aria-pressed="${map===k}"><img src="${MIMG[k]}" alt=""><span class="n">${esc(MN[k])}</span>${(n=>`<span class="f${n?" full":""}">${T("savedN",{n})}</span>`)(saved.filter(v=>v.map===k).length)}</button>`).join("")}</div>`).join("");
+ $("maps").innerHTML=[ALL].map(ids=>`<div class="grp">${ids.map(k=>`<button class="mp" data-map="${k}" aria-pressed="${map===k}"><img src="${MIMG[k]}" alt=""><span class="n">${esc(MN[k])}</span>${(n=>`<span class="f${n?" full":""}">${T("savedN",{n})}</span>`)(saved.filter(v=>v.map===k).length)}</button>`).join("")}</div>`).join("");
 }
 function hero(){
- $("mapImg").src=MBIG[map];$("mapName").textContent=MN[map];$("mapNote").textContent=L[lang].notes[map];$("mapGrp").textContent=L[lang].groups[GOF[map]];
+ $("mapImg").src=MBIG[map];$("mapName").textContent=MN[map];$("mapNote").textContent=L[lang].notes[map];
  const others=ALL.filter(k=>k!==map&&cnt(k));
  $("copyFrom").innerHTML=`<option value="">${esc(T("copy"))}</option>`+others.map(k=>`<option value="${k}">${esc(MN[k])} (${cnt(k)}/3)</option>`).join("");
  $("copyFrom").disabled=!others.length;
